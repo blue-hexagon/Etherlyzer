@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from enum import Enum
 from typing import Literal
@@ -15,6 +16,21 @@ class MacFormatRule:
     def __post_init__(self):
         if len(self.separator) > 1:
             raise ValueError("Mac separator can only be 1ch")
+
+    def compile_mac_pattern(self) -> re.Pattern[bytes]:
+        """Compile a MAC format rule into a byte-oriented regex."""
+
+        if self.mac_block_size <= 0 or 12 % self.mac_block_size:
+            raise ValueError("Block size must divide 12")
+
+        hex_class = rb"[0-9a-f]" if self.mac_case == "lower" else rb"[0-9A-F]"
+
+        block = hex_class + f"{{{self.mac_block_size}}}".encode("ascii")
+        separator = re.escape(self.separator.encode("ascii"))
+
+        pattern = separator.join([block] * (12 // self.mac_block_size))
+
+        return re.compile(rb"(?<![0-9A-Fa-f])" + pattern + rb"(?![0-9A-Fa-f])")
 
 
 class RecognizedMacFormat(Enum):
@@ -99,6 +115,9 @@ class RecognizedMacFormat(Enum):
         mac_case="upper",
         separator=" ",
     )
+
+
+MAC_RE_PATTERNS = {fmt.name: fmt.value.compile_mac_pattern() for fmt in RecognizedMacFormat}
 
 
 def default_format(
