@@ -19,11 +19,12 @@ def get_render_choices() -> list[str]:
     return list(RENDERERS)
 
 
-def get_renderer(kind: Literal["text", "json", "csv"] = "text") -> ReportRenderer:
+def get_renderer(kind: Literal["text", "json", "csv"] = "text", **kwargs) -> ReportRenderer:
     """Create a renderer for the specified report output format.
 
     Args:
         kind: Defaults to ``text`` if no argument is given.
+        **kwargs: Additional arguments passed to the renderer.
 
     Returns:
         A new renderer instance implementing the ReportRenderer interface.
@@ -51,6 +52,6 @@ def get_renderer(kind: Literal["text", "json", "csv"] = "text") -> ReportRendere
             >>> output = report.render(get_renderer("json"))
     """
     try:
-        return RENDERERS[kind]()
+        return RENDERERS[kind](**kwargs)
     except KeyError:
         return TextRenderer()

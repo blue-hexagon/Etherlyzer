@@ -143,5 +143,5 @@ usage: etherlyzer sync [-h] [-s [REGISTRY ...] | -f [REGISTRY ...]]
 
 - {doc}`configuration` — Configure synchronization intervals and application behavior.
 - {doc}`registries` — Understand locally stored IEEE registry datasets.
-- {doc}`../cookbook/whois` — Identify registered organizations using local registry data.
-- {doc}`../cookbook/inspect` — Inspect IEEE assignments and related allocation information.
+- {doc}`../cli/whois` — Identify registered organizations using local registry data.
+- {doc}`../cli/inspect` — Inspect IEEE assignments and related allocation information.

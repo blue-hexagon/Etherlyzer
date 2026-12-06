@@ -42,8 +42,56 @@ extensions = [
 # MERMAID
 # mermaid_version = "11.9.0"
 html_baseurl = "https://etherlyzer.docs.manjana.dev/"
+# ---------------------------------------------------------------------------
+# Mermaid — global diagram appearance
+# ---------------------------------------------------------------------------
+
+mermaid_output_format = "raw"
+
+# Let the extension choose the theme according to the page's colour mode.
 mermaid_light_theme = "default"
 mermaid_dark_theme = "dark"
+
+DIAGRAM_FONT = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+
+mermaid_config = {
+    "fontFamily": DIAGRAM_FONT,
+    "themeVariables": {
+        "fontFamily": DIAGRAM_FONT,
+        "fontSize": "15px",
+    },
+    # UML class diagrams
+    "class": {
+        "hideEmptyMembersBox": True,
+        "diagramPadding": 16,
+        "nodeSpacing": 40,
+        "rankSpacing": 50,
+        "padding": 12,
+    },
+    # Flowcharts
+    "flowchart": {
+        "nodeSpacing": 40,
+        "rankSpacing": 50,
+        "diagramPadding": 16,
+        "padding": 14,
+        "curve": "linear",
+    },
+    # Sequence diagrams
+    "sequence": {
+        "actorMargin": 50,
+        "messageMargin": 35,
+        "boxMargin": 12,
+        "mirrorActors": False,
+        "showSequenceNumbers": True,
+    },
+}
+
+# Viewing controls — sphinxcontrib-mermaid 2.x
+mermaid_zoom = True
+mermaid_fullscreen = True
+mermaid_fit = "auto"
+mermaid_max_height = "75vh"
+mermaid_toolbar = "hover"
 
 ogp_site_url = html_baseurl
 ogp_site_name = "EtherLyzer"
@@ -110,15 +158,32 @@ html_theme_options = {
     "light_css_variables": {
         "color-brand-primary": "#008FA3",
         "color-brand-content": "#007F99",
+        "color-api-name": "#155e75",
+        "diagram-surface": "#F1F5F9",
+        "diagram-text": "#1E293B",
+        "diagram-accent": "#155E75",
+        "diagram-border": "#7892AD",
+        "diagram-line": "#52677D",
+        "diagram-label-bg": "#FFFFFF",
+        "diagram-note-bg": "#EAF4F8",
     },
     # Dark mode
     "dark_css_variables": {
         "color-brand-primary": "#00D5E8",
         "color-brand-content": "#25DCEB",
+        "color-api-name": "#63b3ed",
+        "diagram-surface": "#1B2635",
+        "diagram-text": "#E2E8F0",
+        "diagram-accent": "#63B3ED",
+        "diagram-border": "#607E9F",
+        "diagram-line": "#A0B2C7",
+        "diagram-label-bg": "#131416",
+        "diagram-note-bg": "#203347",
     },
     # Optional announcement banner
     # "announcement": "EtherLyzer documentation — v0.10.0",
 }
+
 html_title = project
 autosummary_generate = True
 

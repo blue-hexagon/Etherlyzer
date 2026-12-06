@@ -9,7 +9,29 @@ from etherlyzer.core.interpretation.mac.normalization import normalize
 class AttributionStrength(StrEnum):
     DISTINCTIVE = "Distinctive"
     INDICATIVE = "Indicative"
-    COMMON = "Common"
+    WEAK = "Weak"
+
+
+class ObservedMacCasing(StrEnum):
+    LOWER = "Lowercase"
+    UPPER = "Uppercase"
+    MIXED = "Mixed"
+    INDETERMINATE = "Indeterminate"
+
+
+def detect_casing(mac: str) -> ObservedMacCasing:
+    letters = [c for c in mac if c in "abcdefABCDEF"]
+
+    if not letters:
+        return ObservedMacCasing.INDETERMINATE
+
+    if all(c.islower() for c in letters):
+        return ObservedMacCasing.LOWER
+
+    if all(c.isupper() for c in letters):
+        return ObservedMacCasing.UPPER
+
+    return ObservedMacCasing.MIXED
 
 
 @dataclass(frozen=True)
@@ -40,7 +62,7 @@ MAC_FORMAT_ATTRIBUTION = {
     ),
     RecognizedMacFormat.COLON_SEPARATED_LOWER: MacFormatAttribution(
         sources=("Linux", "UNIX", "MacOS", "Tooling", "Human"),
-        strength=AttributionStrength.COMMON,
+        strength=AttributionStrength.WEAK,
     ),
     RecognizedMacFormat.DASH_SEPARATED_UPPER: MacFormatAttribution(
         sources=("Windows OS", "Tooling"),

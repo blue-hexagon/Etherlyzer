@@ -225,3 +225,24 @@ def to_bytes(normalized: str, *, strict: bool = True) -> str:
         '00 11 22 33 44 55'
     """
     return _raw(normalized, strict=strict).hex(" ").upper()
+
+def to_latin1(normalized: str, *, strict: bool = True) -> str:
+    """Decode address bytes using Latin-1.
+
+    Each byte maps directly to the corresponding Unicode code point.
+    The result may contain control or nonprinting characters.
+
+    Args:
+        normalized: Hexadecimal address without separators.
+        strict: Require a complete 48-bit address.
+
+    Returns:
+        The decoded characters without separators.
+
+    Examples:
+        >>> to_latin1("414243313233")
+        'ABC123'
+        >>> to_latin1("C6D8E6F8E9FF")
+        'ÆØæøéÿ'
+    """
+    return _raw(normalized, strict=strict).decode("latin-1")

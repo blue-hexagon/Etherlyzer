@@ -9,7 +9,10 @@ from etherlyzer.core.interpretation.ethertype.classifier import (
 )
 from etherlyzer.core.interpretation.mac import extraction, formatting, translation
 from etherlyzer.core.interpretation.mac.classifier import (
+    Administration,
+    DeliveryType,
     MacStructure,
+    SLAPQuadrant,
     get_mac_structure,
 )
 from etherlyzer.core.interpretation.mac.constants import (
@@ -18,7 +21,9 @@ from etherlyzer.core.interpretation.mac.constants import (
     RELAXED_TYPOS,
     STRICT_TYPOS,
 )
+from etherlyzer.core.interpretation.mac.formatting import MacFormatRule, RecognizedMacFormat
 from etherlyzer.core.interpretation.mac.inspection import (
+    MacAssessment,
     MacForm,
     MacIdentity,
     MacIdentityResult,
@@ -288,6 +293,12 @@ __all__ = [  # noqa: RUF022
     "MacIdentity",
     "MacIdentityResult",
     "MacResolution",
+    "MacAssessment",
+    "Administration",
+    "MacFormatRule",
+    "RecognizedMacFormat",
+    "DeliveryType",
+    "SLAPQuadrant",
     "MacStructure",
     "extraction",
     "formatting",

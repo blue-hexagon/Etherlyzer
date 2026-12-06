@@ -101,7 +101,7 @@ These byte values may provide clues about malformed Ethernet frames, unexpected 
 protocol-header misalignment.
 
 For a detailed investigation involving thousands of unexpected MAC addresses, see the MAC autopsy case study in 
-[`inspect`](../cookbook/inspect.md).
+[`inspect`](../cli/inspect.md).
 
 :::{warning} Recurring byte patterns are investigative clues, not proof of packet corruption or malicious activity.
 
@@ -138,24 +138,24 @@ For synchronization intervals, forced updates, and offline operation, see {doc}`
 
 Use this table when you know what you want to accomplish but aren't sure which command to use.
 
-| I want to...                                       | Command                                                      |
-|----------------------------------------------------|--------------------------------------------------------------|
-| Discover MAC addresses in logs or packet captures  | [`extract`](../cookbook/extract.md)                          |
-| Remove duplicates from extracted addresses         | [`extract -u`](../cookbook/extract.md#duplicate-filtering)   |
-| Standardize address notation                       | [`format`](../cookbook/format.md)                            |
-| Correct supported typing mistakes                  | [`format -f`](../cookbook/format.md#typo-correction)         |
-| Validate input and identify malformed entries      | [`validate`](../cookbook/validate.md)                        |
-| Output only successfully normalized addresses      | [`validate -s`](../cookbook/validate.md#strict-mode)         |
-| Identify an IEEE-registered organization           | [`whois`](../cookbook/whois.md)                              |
-| Examine address properties and IEEE classification | [`inspect`](../cookbook/inspect.md)                          |
-| Investigate related vendor allocations             | [`inspect -b`](../cookbook/inspect.md#related-vendor-blocks) |
-| Convert a MAC address to decimal                   | [`translate`](../cookbook/translate.md)                      |
-| Examine individual decimal octets                  | `translate -t decimal_bytes`                                 |
-| Examine address bits                               | `translate -t binary`                                        |
-| Reverse the bit order within each octet            | `translate -t bit_reversed`                                  |
-| Check local IEEE registry freshness                | `sync -s`                                                    |
-| Refresh expired IEEE registry data                 | `synchronize`                                                |
-| Force registry synchronization                     | `sync -f`                                                    |
+| I want to...                                       | Command                                                 |
+|----------------------------------------------------|---------------------------------------------------------|
+| Discover MAC addresses in logs or packet captures  | [`extract`](../cli/extract.md)                          |
+| Remove duplicates from extracted addresses         | [`extract -u`](../cli/extract.md#duplicate-filtering)   |
+| Standardize address notation                       | [`format`](../cli/format.md)                            |
+| Correct supported typing mistakes                  | [`format -f`](../cli/format.md#typo-correction)         |
+| Validate input and identify malformed entries      | [`validate`](../cli/validate.md)                        |
+| Output only successfully normalized addresses      | [`validate -v`](../cli/validate.md#output-controls)     |
+| Identify an IEEE-registered organization           | [`whois`](../cli/whois.md)                              |
+| Examine address properties and IEEE classification | [`inspect`](../cli/inspect.md)                          |
+| Investigate related vendor allocations             | [`inspect -b`](../cli/inspect.md#related-vendor-blocks) |
+| Convert a MAC address to decimal                   | [`translate`](../cli/translate.md)                      |
+| Examine individual decimal octets                  | `translate -t decimal_bytes`                            |
+| Examine address bits                               | `translate -t binary`                                   |
+| Reverse the bit order within each octet            | `translate -t bit_reversed`                             |
+| Check local IEEE registry freshness                | `sync -s`                                               |
+| Refresh expired IEEE registry data                 | `synchronize`                                           |
+| Force registry synchronization                     | `sync -f`                                               |
 
 Use `etherlyzer <command> --help` for the complete command-specific reference.
 :::
@@ -164,10 +164,10 @@ Use `etherlyzer <command> --help` for the complete command-specific reference.
 
 | Documentation                           | Focus                                                        |
 |-----------------------------------------|--------------------------------------------------------------|
-| [`extract`](../cookbook/extract.md)     | Source formats, scanning behavior, and extraction options    |
-| [`format`](../cookbook/format.md)       | Notation, block sizes, casing, and typo correction           |
-| [`validate`](../cookbook/validate.md)   | Validation rules, masks, and normalized output               |
-| [`translate`](../cookbook/translate.md) | Numerical, binary, and byte representations                  |
-| [`whois`](../cookbook/whois.md)         | IEEE registry lookups and organization identification        |
-| [`inspect`](../cookbook/inspect.md)     | Address classification, allocation analysis, and MAC autopsy |
+| [`extract`](../cli/extract.md)     | Source formats, scanning behavior, and extraction options    |
+| [`format`](../cli/format.md)       | Notation, block sizes, casing, and typo correction           |
+| [`validate`](../cli/validate.md)   | Validation rules, masks, and normalized output               |
+| [`translate`](../cli/translate.md) | Numerical, binary, and byte representations                  |
+| [`whois`](../cli/whois.md)         | IEEE registry lookups and organization identification        |
+| [`inspect`](../cli/inspect.md)     | Address classification, allocation analysis, and MAC autopsy |
 | {doc}`../guides/synchronization`        | Registry synchronization and offline operation               |

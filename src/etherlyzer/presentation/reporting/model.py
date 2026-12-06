@@ -55,7 +55,7 @@ class Section:
     layout: Literal["default", "grid"] = "default"
     legend: str | None = None
 
-    def append(self, item: Item | Section) -> None:
+    def append(self, item: Item | Section | Table) -> None:
         self.items.append(item)
 
 
@@ -119,4 +119,4 @@ class ReportRenderer(Protocol):
 
     def render(self, report: Report) -> str:
         """Render a report into a string representation."""
-        ...
+        pass

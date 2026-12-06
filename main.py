@@ -11,7 +11,8 @@ from etherlyzer import (
     normalize_strict,
     translation,
 )
-from etherlyzer.presentation import Item, Report, Section, get_renderer
+from etherlyzer.presentation import Item, Report, Section, Table, get_renderer
+from etherlyzer.presentation.reporting.renderers.csv import CSVRenderer
 
 
 def build_mac_registration(mac: str) -> Section:
@@ -200,37 +201,58 @@ def format_bulk(file_path: Path) -> None:
             print()
 
 
-def build_ethertype_section(ethertype: str) -> Section:
+def build_ethertype_section(ethertype: str) -> Table:
     result = inspect_ethertype(ethertype)
 
-    return Section(
-        title=f"EtherType Inspection [0x{result.assignment}]",
-        items=[
-            Item("Field Type", result.field_type.value),
-            Item("Value", f"0x{result.value:04X}"),
-            Item("Length", result.length_value),
-            Item("EtherType", result.is_ethertype),
-            Item("Registry Match", result.match_status),
-            Item("Registry", result.registry),
-            Item("Protocol", result.description),
-            Item("Organization", result.organization_name),
-            Item("Organization Address", result.organization_address),
-            Item("OUI Extended", result.requires_oui_pid),
+    return Table(
+        columns=(
+            "Field Type",
+            "Value",
+            "Length",
+            "EtherType",
+            "Registry Match",
+            "Registry",
+            "Protocol",
+            "Organization",
+            "Organization Address",
+            "OUI Extended",
+        ),
+        rows=[
+            (
+                result.field_type.value,
+                f"0x{result.value:04X}",
+                result.length_value,
+                result.is_ethertype,
+                result.match_status,
+                result.registry,
+                result.description,
+                result.organization_name,
+                result.organization_address,
+                result.requires_oui_pid,
+            )
         ],
     )
 
 
 def build_ethertype_report():
     report = Report(
-        sections=[
-            build_ethertype_section("0806"),
-        ],
+        [
+            Section(
+                title="Section Title",
+                items=[
+                    build_ethertype_section("0806"),
+                    build_ethertype_section("0807"),
+                    build_ethertype_section("0207"),
+                ],
+            )
+        ]
     )
-    print(get_renderer("csv").render(report))
+    csv_renderer: CSVRenderer = get_renderer("csv", pivot=True)
+    print(csv_renderer.render(report))
 
 
 if __name__ == "__main__":
-    build_reports_from_pcap(Path("./c04-wap-r1.pcap"))
-    translate_bulk(Path("whois.txt"))
-    format_bulk(Path("whois.txt"))
+    # build_reports_from_pcap(Path("./c04-wap-r1.pcap"))
+    # translate_bulk(Path("whois.txt"))
+    # format_bulk(Path("whois.txt"))
     build_ethertype_report()

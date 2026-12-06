@@ -1,10 +1,12 @@
 # Format MAC Addresses
 
-The `format` command standardizes MAC address notation using configurable separators, block sizes, and hexadecimal casing.
+The `format` command standardizes MAC address notation using configurable separators, block sizes, and hexadecimal
+casing.
 
 It supports individual and bulk input, with optional correction of supported typing mistakes.
 
-Unlike [`validate`](validate.md), which identifies malformed addresses, `format` focuses on transforming their textual representation without performing address validation.
+Unlike [`validate`](validate.md), which identifies malformed addresses, `format` focuses on transforming their textual
+representation without performing address validation.
 
 ## Basic usage
 
@@ -55,6 +57,39 @@ For the input `aabbccddeeff`:
 
 These options can be combined to produce the desired output notation.
 
+### Format choices
+
+Use `-m FORMAT` or `--fmt FORMAT` to select a predefined format:
+
+```shell
+>>> etherlyzer format aabb1dfc2fbb --fmt dotted-triplets-upper 
+AABB.1DFC.2FBB
+```
+
+The following table shows each preset, its equivalent custom options, and the output for `aabb1dfc2fbb`.
+
+| Format choice                    | Equivalent options     | Output              |
+|----------------------------------|------------------------|---------------------|
+| `hyphenated-triplets-lower`      | `-p - -s 4 -c lower`   | `aabb-1dfc-2fbb`    |
+| `hyphenated-triplets-upper`      | `-p - -s 4 -c upper`   | `AABB-1DFC-2FBB`    |
+| `dotted-triplets-lower`          | `-p . -s 4 -c lower`   | `aabb.1dfc.2fbb`    |
+| `dotted-triplets-upper`          | `-p . -s 4 -c upper`   | `AABB.1DFC.2FBB`    |
+| `hyphenated-halves-lower`        | `-p - -s 6 -c lower`   | `aabb1d-fc2fbb`     |
+| `hyphenated-halves-upper`        | `-p - -s 6 -c upper`   | `AABB1D-FC2FBB`     |
+| `colon-separated-lower`          | `-p : -s 2 -c lower`   | `aa:bb:1d:fc:2f:bb` |
+| `colon-separated-upper`          | `-p : -s 2 -c upper`   | `AA:BB:1D:FC:2F:BB` |
+| `dash-separated-lower`           | `-p - -s 2 -c lower`   | `aa-bb-1d-fc-2f-bb` |
+| `dash-separated-upper`           | `-p - -s 2 -c upper`   | `AA-BB-1D-FC-2F-BB` |
+| `normalized-lower`               | `-p "" -s 2 -c lower`  | `aabb1dfc2fbb`      |
+| `normalized-upper`               | `-p "" -s 2 -c upper`  | `AABB1DFC2FBB`      |
+| `space-separated-lower`          | `-p " " -s 2 -c lower` | `aa bb 1d fc 2f bb` |
+| `space-separated-upper`          | `-p " " -s 2 -c upper` | `AA BB 1D FC 2F BB` |
+| `space-separated-triplets-lower` | `-p " " -s 4 -c lower` | `aabb 1dfc 2fbb`    |
+| `space-separated-triplets-upper` | `-p " " -s 4 -c upper` | `AABB 1DFC 2FBB`    |
+
+In these preset names, **triplets** means three blocks of four hexadecimal characters, while **halves** means two blocks
+of six.
+
 ### Common commands
 
 | Purpose                   | Command                                    |
@@ -66,8 +101,7 @@ These options can be combined to produce the desired output notation.
 | Use uppercase hexadecimal | `etherlyzer format aabbccddeeff -c upper`  |
 | Remove separators         | `etherlyzer format aabbccddeeff -p ""`     |
 
-:::{note}
-Formatting changes the textual representation of an address, not its underlying hexadecimal value.
+:::{note} Formatting changes the textual representation of an address, not its underlying hexadecimal value.
 
 For example, `aa:bb:cc:dd:ee:ff` and `AABB.CCDD.EEFF` represent the same 48-bit address.
 :::
@@ -87,8 +121,8 @@ This is useful when processing addresses copied from documents, spreadsheets, or
 
 Typo correction is optional and must be explicitly enabled.
 
-:::{important}
-The `format` command does not validate MAC addresses. Enabling typo correction may change how the original input is interpreted.
+:::{important} The `format` command does not validate MAC addresses. Enabling typo correction may change how the
+original input is interpreted.
 
 Use [`validate`](validate.md) when malformed entries must be identified rather than corrected.
 :::
@@ -127,7 +161,8 @@ Enable supported typo correction while applying standardized formatting:
 etherlyzer format -bf -c upper
 ```
 
-For workflows where input integrity is more important than correcting possible mistakes, use [`validate`](validate.md) instead.
+For workflows where input integrity is more important than correcting possible mistakes, use [`validate`](validate.md)
+instead.
 
 ## Command reference
 

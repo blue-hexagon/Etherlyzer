@@ -19,3 +19,19 @@
    :class-doc-from: both
    :members:
 ```
+
+## Registry Entry Models
+
+```{eval-rst}
+.. autoclass:: etherlyzer.domain.entry.ethertype.EtherTypeEntry
+   :undoc-members:
+   :class-doc-from: both
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: etherlyzer.domain.entry.base.BaseEntry
+   :undoc-members:
+   :class-doc-from: both
+   :members:
+```

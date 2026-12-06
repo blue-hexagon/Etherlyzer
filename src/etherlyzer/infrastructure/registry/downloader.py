@@ -3,7 +3,7 @@ from typing import ClassVar
 
 import requests
 from requests import RequestException
-from tqdm import tqdm
+
 
 from etherlyzer.config.knobs import etherlyzer_knobs
 from etherlyzer.infrastructure.registry.cache import RegistryCache
@@ -39,6 +39,8 @@ class RegistryDownloader:
         }
 
     def fetch_online(self) -> bool:
+        from tqdm import tqdm
+
         attempts = 1
         max_attempts = 3
 

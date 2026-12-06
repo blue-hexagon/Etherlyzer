@@ -63,6 +63,6 @@ With locally maintained IEEE registry data, synchronization utilities, and both 
 getting-started/index
 concepts/index
 guides/index
-cookbook/index
+cli/index
 api/index
 ```
