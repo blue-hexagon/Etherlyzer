@@ -17,13 +17,8 @@ import pytest
         ["registries", "--help"],
     ],
 )
-def test_command_works(arguments):
-    result = subprocess.run(
-        ["etherlyzer", *arguments],
-        capture_output=True,
-        text=True,
-        timeout=15,
-    )
+def test_command_works(run_cli, assert_output, arguments):
+    result = run_cli(*arguments)
 
     assert result.returncode == 0, (
         f"Command failed: etherlyzer {' '.join(arguments)}\n"
