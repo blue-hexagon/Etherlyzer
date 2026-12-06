@@ -65,7 +65,6 @@ The command provides several options for controlling which results are included 
 | Option                       | Purpose                                                                               |
 |------------------------------|---------------------------------------------------------------------------------------|
 | `-p, --preserve-bad-entries` | Preserve unsuccessful lookups, including locally administered and multicast addresses |
-| `-l, --linenumbers`          | Include original input line numbers                                                   |
 | `-c, --column-names`         | Include a header row                                                                  |
 | `-d, --delimiter`            | Customize the delimiter between output fields                                         |
 

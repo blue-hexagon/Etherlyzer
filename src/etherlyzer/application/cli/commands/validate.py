@@ -57,7 +57,7 @@ def run(args: argparse.Namespace) -> int:
                     mac,
                     is_valid,
                     validation_mask,
-                    "",
+                    normalized_mac
                 )
                 continue
             total_invalid += 1
@@ -108,9 +108,8 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
 Examples:
   etherlyzer validate 00:11:22:33:44:55
   etherlyzer validate -b
-  etherlyzer validate -b --strict
-  etherlyzer validate -b --linenumbers --show-info
-  etherlyzer validate -b --show-originals
+  etherlyzer validate -b -v
+  etherlyzer validate -b -il
 """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

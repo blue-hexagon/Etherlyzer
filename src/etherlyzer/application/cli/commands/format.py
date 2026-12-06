@@ -1,15 +1,22 @@
 from __future__ import annotations
 
 import argparse
+from asyncio import sleep
 
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import formatting
+from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat
 from etherlyzer.core.interpretation.mac.validation import fix_typos_and_mark_invalid
 
 
 def run(args: argparse.Namespace) -> int:
+    fmt = None
     if args.linenumbers and not args.bulk:
         raise argparse.ArgumentError(None, "--linenumbers requires --bulk")
+    if args.fmt:
+        fmt: formatting.MacFormatRule = RecognizedMacFormat[
+            RecognizedMacFormat.to_shout_case(args.fmt)
+        ].value
     linenumber = 0
 
     macs = (
@@ -30,19 +37,36 @@ def run(args: argparse.Namespace) -> int:
             print(f"{linenumber}.".ljust(padding, " "), end="")
         if args.fix_typos:
             fix_typos_and_mark_invalid(mac)
-        print(
-            formatting.custom_format(
-                mac=mac,
-                separator=args.separator,
-                block_size=args.block_size,
-                case=args.casing,
+        if fmt is not None:
+            print(
+                formatting.custom_format(
+                    mac=mac,
+                    separator=fmt.separator,
+                    block_size=fmt.mac_block_size,
+                    case=fmt.mac_case,
+                )
             )
-        )
+        else:
+            print(
+                formatting.custom_format(
+                    mac=mac,
+                    separator=args.separator,
+                    block_size=args.block_size,
+                    case=args.casing,
+                )
+            )
 
     return 0
 
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    formats_help = "\n".join(
+        f"          - {name}"
+        for name in [
+            RecognizedMacFormat.to_kebab_case(key) for key in RecognizedMacFormat.get_options()
+        ]
+    )
+
     parser = subparsers.add_parser(
         "format",
         help="Correct and normalize MAC address formatting.",
@@ -51,20 +75,20 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "Optional typo correction can repair supported character substitutions. "
             "This command formats input without performing MAC address validation."
         ),
-        epilog=r"""
-Examples:
-  etherlyzer format 001122334455
-  etherlyzer format 00-11-22-33-44-55 -p :
-  etherlyzer format 001122334455 -p . -s 4
-  etherlyzer format 00:11:22:33:44:55 -c upper
-  etherlyzer format O0:1i:22:33:44:s5 --fix-typos
-  etherlyzer format -b -p . -s 4 --fix-typos
-""",
+        epilog=f"""\
+        Available formats:\n{formats_help}
+
+        Examples:
+          etherlyzer format 001122334455
+          etherlyzer format 001122334455 --fmt dotted-triplets-upper
+          etherlyzer format 001122334455 -p . -s 4
+          etherlyzer format O0:1i:22:33:44:s5 --fix-typos
+          etherlyzer format -b --fmt hyphenated-triplets-lower
+        """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
     source = parser.add_mutually_exclusive_group(required=True)
-
     source.add_argument(
         "mac",
         nargs="?",
@@ -76,6 +100,16 @@ Examples:
         "--bulk",
         action="store_true",
         help="Read multiple MAC addresses interactively.",
+    )
+    enum_formatter = parser.add_mutually_exclusive_group(required=False)
+    enum_formatter.add_argument(
+        "-m",
+        "--fmt",
+        help="Use a preconfigured format-configuration",
+        metavar="FORMAT",
+        choices=[
+            RecognizedMacFormat.to_kebab_case(key) for key in RecognizedMacFormat.get_options()
+        ],
     )
     parser.add_argument(
         "-l",

@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Generator
+from collections.abc import Iterator
 from dataclasses import dataclass
+from heapq import merge
+from itertools import repeat
 from pathlib import Path
-from typing import Any
 
-from scapy.layers.l2 import Ether
-from scapy.utils import PcapReader
-
-from etherlyzer.core.interpretation.mac.formatting import MAC_RE_PATTERNS, MacFormatRule
+from etherlyzer.core.interpretation.mac.formatting import (
+    MAC_RE_PATTERNS,
+    MacFormatRule,
+)
 from etherlyzer.core.interpretation.mac.normalization import normalize_strict
 
 
@@ -19,9 +20,13 @@ class ExtractedMacPair:
     src: str
     dst: str | None = None
 
+    def __iter__(self) -> Iterator[int | str | None]:
+        return iter((self.packet_number, self.src, self.dst))
+
 
 @dataclass(slots=True, frozen=True)
 class ExtractedMacAddress:
+    # Byte offset in the original input, despite the existing field name.
     charstream_index: int
     addr: str
     format: MacFormatRule
@@ -36,51 +41,58 @@ def extract_unique_pcap_macs(pcap_fp: Path) -> set[str]:
     }
 
 
-def _extract_pcap_macs(path: Path) -> Generator[ExtractedMacPair, Any]:
+def _extract_pcap_macs(path: Path) -> Iterator[ExtractedMacPair]:
+    from scapy.layers.l2 import Ether
+    from scapy.utils import PcapReader
+
     with PcapReader(str(path)) as capture:
         for packet_number, packet in enumerate(capture, start=1):
             if Ether not in packet:
                 continue
 
             ethernet = packet[Ether]
+
             yield ExtractedMacPair(
-                packet_number, normalize_strict(ethernet.src), normalize_strict(ethernet.dst)
+                packet_number=packet_number,
+                src=normalize_strict(ethernet.src),
+                dst=normalize_strict(ethernet.dst),
             )
 
 
-def extract_file(path: Path) -> Generator[ExtractedMacPair | ExtractedMacAddress, Any]:
+def extract_file(
+    path: Path,
+) -> Iterator[ExtractedMacPair | ExtractedMacAddress]:
     if path.suffix.lower() in {".pcap", ".pcapng"}:
         yield from _extract_pcap_macs(path)
     else:
         yield from extract_from_bytestream(path.read_bytes())
 
 
-def extract_from_bytestream(data: bytes):
-    seen = set()
+def extract_from_bytestream(
+    data: bytes,
+) -> Iterator[ExtractedMacAddress]:
+    seen: set[tuple[int, str]] = set()
 
-    for fmt, pattern in MAC_RE_PATTERNS.items():
-        for match in pattern.finditer(data):
-            raw = match.group()
-            try:
-                mac = re.sub(
-                    rb"[^0-9A-Fa-f]",
-                    b"",
-                    raw,
-                ).decode("utf8")
-            except UnicodeDecodeError:
-                print("UnicodeDecodeError encountered.")
-                raise
+    # Each regex yields matches in offset order. Merge those streams
+    # so mixed address formats also appear in source order.
+    matches = merge(
+        *(zip(repeat(fmt), pattern.finditer(data)) for fmt, pattern in MAC_RE_PATTERNS.items()),
+        key=lambda entry: entry[1].start(),
+    )
 
-            key = (match.start(), mac.upper())
+    for fmt, match in matches:
+        raw = re.sub(rb"[^0-9A-Fa-f]", b"", match.group())
+        address = normalize_strict(raw.decode("ascii"))
+        offset = match.start()
 
-            if key in seen:
-                continue
+        # Suppress the same occurrence matched by multiple patterns.
+        key = (offset, address)
+        if key in seen:
+            continue
+        seen.add(key)
 
-            seen.add(key)
-
-            yield ExtractedMacAddress(match.start(), normalize_strict(mac), format=fmt)
-
-
-if __name__ == "__main__":
-    for idx, match in enumerate(extract_file(Path("../../../../../BAD_MACS.txt")), start=1):
-        print(f"{idx}. {match.addr} {match.format}")
+        yield ExtractedMacAddress(
+            charstream_index=offset,
+            addr=address,
+            format=fmt,
+        )

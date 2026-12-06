@@ -116,6 +116,18 @@ class RecognizedMacFormat(Enum):
         separator=" ",
     )
 
+    @staticmethod
+    def to_kebab_case(key: str) -> str:
+        return str(key).lower().replace("_", "-")
+
+    @staticmethod
+    def to_shout_case(key: str) -> str:
+        return str(key).upper().replace("-", "_")
+
+    @classmethod
+    def get_options(cls) -> dict[str, MacFormatRule]:
+        return cls.__members__
+
 
 MAC_RE_PATTERNS = {fmt.name: fmt.value.compile_mac_pattern() for fmt in RecognizedMacFormat}
 

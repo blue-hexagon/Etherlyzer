@@ -26,6 +26,7 @@ REPRESENTATIONS = (
     "binary_raw",
     "hex_bytes",
     "bytes",
+    "latin1",
     "all",
 )
 
@@ -47,6 +48,7 @@ def translate_to_all_representations(mac: str) -> tuple[dict[str, str], Status]:
             "hex": translation.to_hex(normalized),
             "hex_bytes": translation.to_hex_bytes(normalized),
             "bytes": translation.to_bytes(normalized),
+            "latin1": translation.to_latin1(normalized),
         },
         Status.OK,
     )

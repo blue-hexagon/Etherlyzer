@@ -263,3 +263,111 @@ body:not([data-theme="light"]) .highlight span.linenos {
     border-radius: 4px;
     padding: 0.1em 0.25em;
 }
+
+
+/*MERMAID*/
+/* Scope these rules to Mermaid's inline diagrams. */
+:is(.mermaid, .mermaid-diagram) svg {
+    background: transparent;
+}
+
+/* Class boxes: current and older Mermaid SVG structures. */
+:is(.mermaid, .mermaid-diagram) svg :is(
+    g.node rect,
+    g.classGroup rect
+) {
+    fill: var(--diagram-surface) !important;
+    stroke: var(--diagram-border) !important;
+    stroke-width: 1.25px !important;
+}
+
+/* Text, including HTML labels embedded inside SVG. */
+:is(.mermaid, .mermaid-diagram) svg text {
+    fill: var(--diagram-text) !important;
+}
+
+:is(.mermaid, .mermaid-diagram) svg :is(
+    .nodeLabel,
+    .nodeLabel p,
+    .edgeLabel,
+    .edgeLabel p
+) {
+    color: var(--diagram-text) !important;
+}
+
+/* Class titles. */
+:is(.mermaid, .mermaid-diagram) svg .classTitle {
+    fill: var(--diagram-accent) !important;
+    font-weight: 650 !important;
+}
+
+/* Attribute/method compartment dividers. */
+:is(.mermaid, .mermaid-diagram) svg :is(
+    g.node .divider,
+    g.classGroup line
+) {
+    stroke: var(--diagram-border) !important;
+}
+
+/* Relationship lines; preserve the renderer's arrowhead shapes. */
+:is(.mermaid, .mermaid-diagram) svg :is(
+    .relation,
+    .edgePath .path,
+    .flowchart-link
+) {
+    stroke: var(--diagram-line) !important;
+}
+
+/* Relationship label backgrounds. */
+:is(.mermaid, .mermaid-diagram) svg .edgeLabel rect {
+    fill: var(--diagram-label-bg) !important;
+    opacity: 1 !important;
+}
+
+:is(.mermaid, .mermaid-diagram) svg :is(
+    .edgeLabel p,
+    .edgeLabel .labelBkg
+) {
+    background-color: var(--diagram-label-bg) !important;
+}
+
+/* Notes. */
+:is(.mermaid, .mermaid-diagram) svg :is(
+    .note rect,
+    g.noteGroup rect
+) {
+    fill: var(--diagram-note-bg) !important;
+    stroke: var(--diagram-border) !important;
+}
+
+/* Class-box backgrounds: the filled path. */
+:is(.mermaid, .mermaid-diagram)
+svg g.node[id^="classId-"] > g.label-container > path[fill]:not([fill="none"]) {
+    fill: var(--diagram-surface) !important;
+    stroke: none !important;
+}
+
+/* Class-box outlines: a separate, unfilled path. */
+:is(.mermaid, .mermaid-diagram)
+svg g.node[id^="classId-"] > g.label-container > path[fill="none"] {
+    fill: none !important;
+    stroke: var(--diagram-border) !important;
+    stroke-width: 1.25px !important;
+}
+
+/* Lines separating class names, attributes, and methods. */
+:is(.mermaid, .mermaid-diagram)
+svg g.node[id^="classId-"] > g.divider > path {
+    fill: none !important;
+    stroke: var(--diagram-border) !important;
+    stroke-width: 1px !important;
+}
+
+/* Class titles are HTML labels inside foreignObject elements. */
+:is(.mermaid, .mermaid-diagram)
+svg g.node[id^="classId-"] > g.label-group .nodeLabel,
+:is(.mermaid, .mermaid-diagram)
+svg g.node[id^="classId-"] > g.label-group .nodeLabel p {
+    color: var(--diagram-accent) !important;
+    font-weight: 700 !important;
+}

@@ -215,7 +215,7 @@ Omitting `-t`, or explicitly selecting `all`, displays every supported represent
 etherlyzer translate -bl -t all
 ```
 
-Example output:
+Output:
 
 ```text
 Line 1
@@ -230,6 +230,7 @@ Line 1
   Hex Bytes      : 0x00 0x1A 0x2B 0x3C 0x4D 0x5E
   Bytes          : 00 1A 2B 3C 4D 5E
 ```
+
 
 ## Practical workflows
 
@@ -262,61 +263,10 @@ For bit-level investigation, use:
 etherlyzer translate -bl -t binary
 ```
 
-### Analyze addresses extracted from a capture
-
-First, discover unique addresses:
-
-```text
-etherlyzer extract -f capture.pcap -u
-```
-
-Then translate the extracted addresses using interactive bulk input:
-
-```text
-etherlyzer translate -bl -t hex_bytes
-```
-
-This produces byte-oriented hexadecimal representations suitable for comparison with packet data and hexadecimal dumps.
-
-For address classification and IEEE allocation analysis, use [`inspect`](inspect.md).
-
-## Input validation
-
-The `translate` command uses semi-strict normalization.
-
-Accepted input must contain exactly **12 hexadecimal digits**. Supported separators (`:`, `-`, `.`, and spaces) are permitted, including unconventional arrangements.
-
-For example, these inputs represent the same value:
-
-```text
-00:1A:2B:3C:4D:5E
-00-1A-2B-3C-4D-5E
-001A.2B3C.4D5E
-001A2B3C4D5E
-00 1A 2B 3C 4D 5E
-```
-
-Inputs with missing or excess hexadecimal digits, or unsupported characters, are rejected.
-
-During bulk translation, invalid input lines are identified for review:
-
-```text
-3 invalid lines: 4, 7, 12
-```
-
-:::{note}
-Successful translation means that the input could be interpreted as a complete 48-bit value.
-
-It does not establish IEEE registration, vendor identity, or whether the address is suitable for use on an Ethernet network.
-
-Use [`validate`](validate.md) for input diagnostics and [`inspect`](inspect.md) for address-property analysis.
-:::
-
 ## Command reference
 
 ```text
-usage: etherlyzer translate [-h] [-b] [-l] [--parse-invalid-macs]
-                            [-t FORMAT] [mac]
+usage: etherlyzer translate [-h] [-b] [-l] [--parse-invalid-macs] [-t FORMAT] [mac]
 ```
 
 | Argument / Option      | Description                                                      |

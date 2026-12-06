@@ -2,7 +2,8 @@
 
 The `extract` command discovers MAC address candidates in text, binary files, and network packet captures.
 
-It supports protocol-aware extraction from PCAP and PCAPNG files, hexadecimal text scanning, duplicate filtering, location tracking, and customizable output formatting.
+It supports protocol-aware extraction from PCAP and PCAPNG files, hexadecimal text scanning, duplicate filtering,
+location tracking, and customizable output formatting.
 
 Unlike [`format`](format.md), which reformats known addresses, `extract` identifies addresses embedded in existing data.
 
@@ -46,7 +47,8 @@ EtherLyzer selects its extraction method based on the input source.
 
 ### Text and binary scanning
 
-The scanner searches for sequences of 12 ASCII hexadecimal digits (`0-9`, `A-F`, `a-f`), allowing limited separation between digits.
+The scanner searches for sequences of 12 ASCII hexadecimal digits (`0-9`, `A-F`, `a-f`), allowing limited separation
+between digits.
 
 | Purpose            | Command                                 |
 |--------------------|-----------------------------------------|
@@ -69,15 +71,17 @@ Each represents the same address and is normalized to:
 00:20:af:1b:07:fa
 ```
 
-:::{important}
-Binary-file scanning searches for **ASCII-encoded hexadecimal representations**, not arbitrary six-byte binary sequences.
+:::{important} Binary-file scanning searches for **ASCII-encoded hexadecimal representations**, not arbitrary six-byte
+binary sequences.
 
-Textual extraction is heuristic: a matching sequence may be unrelated hexadecimal data rather than an actual MAC address.
+Textual extraction is heuristic: a matching sequence may be unrelated hexadecimal data rather than an actual MAC
+address.
 :::
 
 ### Packet captures
 
-PCAP and PCAPNG files are processed using Scapy to extract Ethernet source and destination addresses from decoded frames.
+PCAP and PCAPNG files are processed using Scapy to extract Ethernet source and destination addresses from decoded
+frames.
 
 | Purpose                              | Command                                  |
 |--------------------------------------|------------------------------------------|
@@ -87,10 +91,11 @@ PCAP and PCAPNG files are processed using Scapy to extract Ethernet source and d
 | Include packet numbers               | `etherlyzer extract -f capture.pcap -l`  |
 | Unique addresses with packet numbers | `etherlyzer extract -f capture.pcap -ul` |
 
-Unlike text scanning, capture extraction reads decoded protocol fields rather than searching for textual representations.
+Unlike text scanning, capture extraction reads decoded protocol fields rather than searching for textual
+representations.
 
-:::{note}
-Capture extraction requires decoded Ethernet layers. Captures using other link-layer formats may not expose Ethernet addresses directly.
+:::{note} Capture extraction requires decoded Ethernet layers. Captures using other link-layer formats may not expose
+Ethernet addresses directly.
 :::
 
 ## Location tracking
@@ -131,7 +136,8 @@ Offset 0x00000020  00:20:af:1b:07:fa
 Offset 0x00000056  00:e0:29:68:8b:fb
 ```
 
-Byte offsets identify positions within the input stream and are displayed in hexadecimal. The values above are illustrative.
+Byte offsets identify positions within the input stream and are displayed in hexadecimal. The values above are
+illustrative.
 
 ## Duplicate filtering
 
@@ -141,7 +147,8 @@ Use `-u` or `--unique` to retain only the first occurrence of each normalized ad
 etherlyzer extract -f capture.pcap -u
 ```
 
-Duplicate comparison uses normalized hexadecimal values, meaning differently formatted representations of the same address are treated as identical.
+Duplicate comparison uses normalized hexadecimal values, meaning differently formatted representations of the same
+address are treated as identical.
 
 Combine `-u` and `-l` to retain the first observed location of each unique address:
 
@@ -185,7 +192,8 @@ Output:
 00:e0:29:68:8b:fb
 ```
 
-Interactive extraction supports the same filtering, location tracking, and formatting options as file-based text scanning.
+Interactive extraction supports the same filtering, location tracking, and formatting options as file-based text
+scanning.
 
 | Purpose                       | Command                   |
 |-------------------------------|---------------------------|
@@ -211,7 +219,7 @@ Given `00:20:AF:1B:07:FA`:
 | `-p . -s 4`          | `0020.af1b.07fa`    |
 | `-c upper`           | `00:20:AF:1B:07:FA` |
 | `-p . -s 4 -c upper` | `0020.AF1B.07FA`    |
-| `-p ""`              | `0020af1b07fa`      |
+| `-p=""`              | `0020af1b07fa`      |
 
 ### Common formatting commands
 
@@ -267,7 +275,7 @@ etherlyzer extract -f capture.pcap -u
 Then resolve them against locally stored IEEE registries using [`whois`](whois.md):
 
 ```text
-etherlyzer whois -blcp
+etherlyzer whois -b
 ```
 
 Paste the extracted addresses and terminate the input with `;;;`.
@@ -275,15 +283,18 @@ Paste the extracted addresses and terminate the input with `;;;`.
 Example output:
 
 ```text
-Line  Result  Registry  Assignment  Organization
-1.    MATCH   MA-L      0020AF      3COM
-2.    MATCH   MA-L      00E029      STANDARD MICROSYSTEMS CORP.
+╭──────┬────────────────┬──────────┬────────────┬─────────────────────────────┬──────────────────────────────┬──────────────────────────────────────┬─────────────────────────╮
+│ Line │ Input          │ Registry │ Assignment │ Organization                │ Form                         │ Identity                             │ Resolution              │
+├──────┼────────────────┼──────────┼────────────┼─────────────────────────────┼──────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+│    1 │ 0020.AF1B.07FA │ MA-L     │ 0020AF     │ 3COM                        │ Universal Individual Address │ EUI-48-Compatible Individual Address │ Registered Block (MA-L) │
+│    2 │ 00E0.2968.8BFB │ MA-L     │ 00E029     │ STANDARD MICROSYSTEMS CORP. │ Universal Individual Address │ EUI-48-Compatible Individual Address │ Registered Block (MA-L) │
+╰──────┴────────────────┴──────────┴────────────┴─────────────────────────────┴──────────────────────────────┴──────────────────────────────────────┴─────────────────────────╯
 ```
 
 For additional analysis, inspect an individual address or examine its numerical representation:
 
 ```text
-etherlyzer inspect 00:20:af:1b:07:fa -a
+etherlyzer inspect mac 00:20:af:1b:07:fa -a
 etherlyzer translate 00:20:af:1b:07:fa -t decimal_bytes
 ```
 
@@ -297,12 +308,14 @@ An extracted address is a candidate, not necessarily a legitimate or registered 
 | Binary scanning   | Detects textual representations, not arbitrary six-byte sequences             |
 | PCAP / PCAPNG     | Extracts decoded Ethernet header addresses without verifying their legitimacy |
 
-Packet capture extraction is more specific than textual scanning because addresses are retrieved from Ethernet fields. However, this does not establish vendor identity, IEEE registration, or legitimate use.
+Packet capture extraction is more specific than textual scanning because addresses are retrieved from Ethernet fields.
+However, this does not establish vendor identity, IEEE registration, or legitimate use.
 
-:::{warning}
-The `extract` command does not validate the legitimacy or IEEE registration of extracted addresses.
+:::{warning} Etherlyzer does not validate the legitimacy or extraced addresses even when they correlate with specific
+IEEE registrations.
 
-Use [`validate`](validate.md) for input validation, [`inspect`](inspect.md) for address-property analysis, and [`whois`](whois.md) for IEEE registry lookups.
+Use [`validate`](validate.md) for input validation, [`inspect`](inspect.md) for address-property analysis, and [
+`whois`](whois.md) for IEEE registry lookups.
 :::
 
 ## Command reference
@@ -325,3 +338,6 @@ usage: etherlyzer extract [-h] (-f FILE | -b) [-l] [-u]
 | `-h, --help`                  | Display command help.                                 |
 
 Exactly one input source, `-f` or `-b`, must be selected.
+
+:::{note} If you wish for no spaces with the separator flag, use `-p=''` (with an equal sign before the value).
+:::

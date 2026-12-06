@@ -1,16 +1,21 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from pathlib import Path
 
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import formatting
-from etherlyzer.core.interpretation.mac.extraction import extract_file, extract_from_bytestream
-from etherlyzer.core.interpretation.mac.normalization import normalize
+from etherlyzer.core.interpretation.mac.extraction import (
+    ExtractedMacAddress,
+    ExtractedMacPair,
+    extract_file,
+    extract_from_bytestream,
+)
 
 
 def run(args: argparse.Namespace) -> int:
-    is_pcap = not args.bulk and args.file.suffix.lower() in {".pcap", ".pcapng"}
+    matches: Iterator[ExtractedMacAddress | ExtractedMacPair]
 
     if args.bulk:
         lines = read_multiline(
@@ -19,36 +24,43 @@ def run(args: argparse.Namespace) -> int:
         )
         data = "\n".join(lines).encode("utf-8")
         matches = extract_from_bytestream(data)
-
     else:
         matches = extract_file(args.file)
 
     seen: set[str] = set()
     count = 0
 
-    for position, mac in matches:
-        normalized = normalize(mac)
-
-        if args.unique:
-            if normalized in seen:
-                continue
-            seen.add(normalized)
-
-        formatted = formatting.custom_format(
-            mac=normalized,
-            separator=args.separator,
-            block_size=args.block_size,
-            case=args.casing,
-        )
-
-        if args.offsets:
-            label = "Packet" if is_pcap else "Offset"
-            location = str(position) if is_pcap else f"0x{position:08X}"
-            print(f"{label} {location}  {formatted}")
+    for result in matches:
+        if isinstance(result, ExtractedMacPair):
+            addresses = (result.src, result.dst)
+            location = f"Packet {result.packet_number}"
         else:
-            print(formatted)
+            addresses = (result.addr,)
+            location = f"Offset 0x{result.charstream_index:08X}"
 
-        count += 1
+        for address in addresses:
+            if address is None:
+                continue
+
+            # Extraction already returns normalized addresses.
+            if args.unique:
+                if address in seen:
+                    continue
+                seen.add(address)
+
+            formatted = formatting.custom_format(
+                mac=address,
+                separator=args.separator,
+                block_size=args.block_size,
+                case=args.casing,
+            )
+
+            if args.offsets:
+                print(f"{location}  {formatted}")
+            else:
+                print(formatted)
+
+            count += 1
 
     return 0 if count else 1
 

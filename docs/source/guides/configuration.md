@@ -44,7 +44,7 @@ Only **one configuration file** is loaded. Configuration files are not merged.
 
 Consider the following `etherlyzer.env`:
 
-```dotenv
+```text
 MAC_SEPARATOR=:
 MAC_BLOCK_SIZE=2
 MAC_CASE=lower

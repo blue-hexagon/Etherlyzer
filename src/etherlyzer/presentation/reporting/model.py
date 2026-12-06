@@ -119,4 +119,4 @@ class ReportRenderer(Protocol):
 
     def render(self, report: Report) -> str:
         """Render a report into a string representation."""
-        ...
+        pass
