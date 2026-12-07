@@ -2,7 +2,7 @@ import csv
 from dataclasses import dataclass
 from io import StringIO
 
-from etherlyzer.config.knobs import etherlyzer_knobs
+from etherlyzer.config.knobs import etherlyzer_knobs, EtherlyzerKnobs
 from etherlyzer.presentation.reporting.model import (
     Item,
     Report,
@@ -15,7 +15,7 @@ from etherlyzer.presentation.reporting.model import (
 @dataclass(slots=True)
 class CSVRenderer:
     delimiter: str = etherlyzer_knobs.field_separator
-    pivot: bool = False  # Toggles pivoting on key-value pairs (expands columns)
+    pivot: bool = etherlyzer_knobs.expand_csv_output  # Toggles pivoting on key-value pairs (expands columns)
 
     def render(self, report: Report) -> str:
         output = StringIO(newline="")

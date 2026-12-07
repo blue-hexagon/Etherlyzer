@@ -39,7 +39,7 @@ class EtherlyzerKnobs:
     mac_block_size: int = 4
     mac_case: MACCasing = MACCasing.UPPER
     typo_tolerance: TypoTolerance = TypoTolerance.STRICT
-
+    expand_csv_output:bool=False
     show_sync_messages: bool = False
     debug_etherlyzer:bool=False
 
