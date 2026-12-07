@@ -6,7 +6,7 @@ from pathlib import Path
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac.validation import MACValidator
 from etherlyzer.presentation.reporting.model import Report, Section, Table
-from etherlyzer.presentation.reporting.renders import get_renderer
+from etherlyzer.presentation.reporting.renders import get_renderer, get_render_choices
 
 
 def run(args: argparse.Namespace) -> int:
@@ -47,27 +47,26 @@ def run(args: argparse.Namespace) -> int:
     total_invalid: int = 0
     for linenumber, mac in enumerate(macs, start=1):
         normalized_mac, validation_mask = MACValidator.validate(mac)
-        is_valid = "Valid" if MACValidator.mask_is_valid(validation_mask) else "Invalid"
-        if args.skip_empty_lines and validation_mask == "MMMMMMMMMMMM":
+        is_valid = bool(MACValidator.mask_is_valid(validation_mask))
+        is_empty = validation_mask == "MMMMMMMMMMMM"
+        if is_empty:
             total_empty_lines += 1
+        if is_valid:
+            total_valid += 1
+        if not is_valid:
+            total_invalid += 1
+
+        if args.skip_empty_lines and validation_mask == "MMMMMMMMMMMM":
             continue
+
         if args.only_valid:
             if MACValidator.mask_is_valid(validation_mask):
-                total_valid += 1
-                table.append(
-                    linenumber,
-                    mac,
-                    is_valid,
-                    validation_mask,
-                    normalized_mac
-                )
+                table.append(linenumber, mac, is_valid, validation_mask, normalized_mac)
                 continue
-            total_invalid += 1
             continue
 
         elif args.only_invalid:
             if not MACValidator.mask_is_valid(validation_mask):
-                total_invalid += 1
                 table.append(
                     linenumber,
                     mac,
@@ -76,7 +75,6 @@ def run(args: argparse.Namespace) -> int:
                     normalized_mac,
                 )
                 continue
-            total_valid += 1
             continue
 
         table.append(
@@ -93,7 +91,7 @@ def run(args: argparse.Namespace) -> int:
         total_invalid,
         total_lines,
     )
-    print(report.render(get_renderer("text")))
+    print(report.render(get_renderer(args.format if args.format else "text")))
     return 0
 
 
@@ -135,7 +133,13 @@ Examples:
         type=Path,
         help="Read multiple MAC addresses from a file",
     )
-
+    parser.add_argument(
+        "-o",
+        "--format",
+        type=str,
+        help="Select a format for the output",
+        choices=get_render_choices(),
+    )
     parser.add_argument(
         "-l",
         "--skip-empty-lines",
