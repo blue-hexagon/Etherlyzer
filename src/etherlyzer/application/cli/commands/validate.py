@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac.validation import MACValidator
@@ -9,11 +10,12 @@ from etherlyzer.presentation.reporting.renders import get_renderer
 
 
 def run(args: argparse.Namespace) -> int:
-    macs = (
-        read_multiline(linetype="MAC addresses", skip_empty_lines=False)
-        if args.bulk
-        else [args.mac]
-    )
+    if args.bulk:
+        macs = read_multiline(linetype="MAC addresses", skip_empty_lines=False)
+    elif args.file:
+        macs = args.file.read_text(encoding="utf-8").splitlines()
+    else:
+        macs = [args.mac]
     table = Table(
         columns=(
             "Line",
@@ -98,7 +100,7 @@ def run(args: argparse.Namespace) -> int:
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     parser = subparsers.add_parser(
         "validate",
-        help="Validate and normalize MAC addresses with optional diagnostics and filtering.",
+        help="Validate and normalize MAC addresses with optional filtering.",
         description=(
             "Validate and normalize MAC addresses without typo correction. "
             "Malformed input is reported rather than corrected; use `format` "
@@ -126,6 +128,12 @@ Examples:
         "--bulk",
         action="store_true",
         help="Read multiple MAC addresses interactively.",
+    )
+    source.add_argument(
+        "-f",
+        "--file",
+        type=Path,
+        help="Read multiple MAC addresses from a file",
     )
 
     parser.add_argument(
