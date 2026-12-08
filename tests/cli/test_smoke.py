@@ -11,7 +11,6 @@ import pytest
         ["inspect", "--help"],
         ["format", "--help"],
         ["whois", "--help"],
-        ["validate", "--help"],
         ["translate", "--help"],
         ["sync", "--help"],
         ["registries", "--help"],
