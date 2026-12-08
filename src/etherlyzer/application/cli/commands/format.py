@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 from time import sleep
 
 from etherlyzer import normalize, normalize_strict
-from etherlyzer.application.cli.multiline_stdin import read_multiline
+from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat
 from etherlyzer.core.interpretation.mac.validation import (
@@ -14,19 +15,11 @@ from etherlyzer.core.interpretation.mac.validation import (
     mark_invalid,
 )
 from etherlyzer.presentation import Report, Section, Table
-from etherlyzer.presentation.reporting.renders import get_render_choices, get_renderer
+from etherlyzer.presentation.reporting.renders import get_render_choices
 
 
 def run(args: argparse.Namespace) -> int:
-    if args.bulk:
-        macs = read_multiline(
-            linetype="MAC addresses",
-            skip_empty_lines=False,
-        )
-    elif args.file:
-        macs = args.file.read_text(encoding="utf-8").splitlines()
-    else:
-        macs = [args.mac]
+    macs = resolve_input(args)
 
     has_custom_format = any(
         value is not None for value in (args.separator, args.block_size, args.casing)
@@ -93,7 +86,7 @@ def run(args: argparse.Namespace) -> int:
             ),
         ],
     )
-    print(report.render(get_renderer(args.out_format if args.out_format else "text")))
+    do_render(report, args, ("Output",))
     return 0
 
 
@@ -127,7 +120,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    source = parser.add_mutually_exclusive_group(required=True)
+    source = parser.add_mutually_exclusive_group(required=False)
     source.add_argument(
         "mac",
         nargs="?",

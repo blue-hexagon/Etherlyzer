@@ -5,6 +5,7 @@ import sys
 from enum import StrEnum
 from pathlib import Path
 
+from etherlyzer.application.cli.commands.stdin_resolver import resolve_input
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import translation
 from etherlyzer.core.interpretation.mac.normalization import normalize_strict
@@ -58,15 +59,7 @@ def run(args: argparse.Namespace) -> int:
     if args.linenumbers and not args.bulk:
         print("error: --linenumbers requires --bulk", file=sys.stderr)
         return 2
-    if args.bulk:
-        macs = read_multiline(
-            linetype="MAC addresses",
-            skip_empty_lines=False,
-        )
-    elif args.file:
-        macs = args.file.read_text(encoding="utf-8").splitlines()
-    else:
-        macs = [args.mac]
+    macs = resolve_input(args)
 
     padding = get_arrlen_chwidth(macs) + 1
     invalid_lines: list[int] = []

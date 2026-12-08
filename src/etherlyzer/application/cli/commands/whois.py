@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from etherlyzer.application.cli.commands.stdin_resolver import resolve_input, do_render
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.application.services.mac import build_mac_registration
 from etherlyzer.bootstrap import EtherlyzerContext, initialize_etherlyzer
@@ -31,7 +33,7 @@ class MACTerminalLookupResult:
     entry: MACAllocationEntry | None = None
 
 
-def get_bulk(
+def whois_bulk_lookups(
     context: EtherlyzerContext,
     values: Iterable[str],
     include_unsuccessful: bool = False,
@@ -59,24 +61,13 @@ def get_bulk(
     return results
 
 
-def handle_single(context: EtherlyzerContext, report: Report, args: argparse.Namespace) -> int:
-    entry = context.indexes.mac.lookup(args.mac)
-    if entry is None:
-        entry = context.indexes.identifier.lookup(args.mac)
-    entry_section = build_mac_registration(context, args.mac)
-    if entry is None:
-        report.sections.append(entry_section)
-        return 1
-    report.sections.append(entry_section)
-    return 0
-
-
-def handle_bulk(
-    context: EtherlyzerContext, report: Report, args: argparse.Namespace, source: list[str]
-) -> int:
-    results = get_bulk(
+def run(args: argparse.Namespace) -> int:
+    context = initialize_etherlyzer()
+    macs = resolve_input(args)
+    report = Report()
+    results = whois_bulk_lookups(
         context=context,
-        values=source,
+        values=macs,
         include_unsuccessful=True,
     )
 
@@ -132,27 +123,9 @@ def handle_bulk(
             items=[table],
         )
     )
+
+    do_render(report, args, ("Organization",))
     return 0
-
-
-def run(args: argparse.Namespace) -> int:
-    context = initialize_etherlyzer()
-    report = Report()
-
-    if args.mac:
-        status = handle_single(context, report, args)
-        print(report.render(get_renderer(args.format)))
-        return status
-    if args.bulk:
-        raw_input = read_multiline(skip_empty_lines=False)
-    elif args.file:
-        raw_input = args.file.read_text(encoding="utf-8").splitlines()
-    else:
-        return 2
-
-    status = handle_bulk(context, report, args, raw_input)
-    print(report.render(get_renderer(args.out_format if args.out_format else "text")))
-    return status
 
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -169,7 +142,6 @@ Examples:
         """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    source = parser.add_mutually_exclusive_group(required=True)
     parser.add_argument(
         "-o",
         "--out-format",
@@ -183,20 +155,20 @@ Examples:
         action="store_true",
         help=".",
     )
-    source.add_argument(
+    parser.add_argument(
         "mac",
         nargs="?",
         help="MAC address to identify",
     )
 
-    source.add_argument(
+    parser.add_argument(
         "-f",
         "--file",
         type=Path,
         help="Read multiple MAC addresses from a file",
     )
 
-    source.add_argument(
+    parser.add_argument(
         "-b",
         "--bulk",
         action="store_true",
