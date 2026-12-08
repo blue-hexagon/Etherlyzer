@@ -215,7 +215,8 @@ def custom_format(
         '00:11:22:33:44:55'
     """
     mac = normalize(mac)
-    mac = separator.join(mac[i : i + block_size] for i in range(0, len(mac), block_size))
+    if separator != "":
+        mac = separator.join(mac[i : i + block_size] for i in range(0, len(mac), block_size))
     if case == "upper":
         return mac.upper()
     return mac.lower()

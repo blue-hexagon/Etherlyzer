@@ -1,4 +1,4 @@
-from . import extract, format, inspect, registries, synchronize, translate, validate, whois
+from . import extract, format, inspect, registries, synchronize, translate, whois
 
 __all__ = [
     "extract",
@@ -7,6 +7,5 @@ __all__ = [
     "registries",
     "synchronize",
     "translate",
-    "validate",
     "whois",
 ]
