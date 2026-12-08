@@ -1,61 +1,99 @@
 from __future__ import annotations
 
 import argparse
-from asyncio import sleep
+from pathlib import Path
+from time import sleep
 
+from etherlyzer import normalize, normalize_strict
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat
-from etherlyzer.core.interpretation.mac.validation import fix_typos_and_mark_invalid
+from etherlyzer.core.interpretation.mac.validation import (
+    MACValidator,
+    fix_typos_and_mark_invalid,
+    mark_invalid,
+)
+from etherlyzer.presentation import Report, Section, Table
+from etherlyzer.presentation.reporting.renders import get_render_choices, get_renderer
 
 
 def run(args: argparse.Namespace) -> int:
-    fmt = None
-    if args.linenumbers and not args.bulk:
-        raise argparse.ArgumentError(None, "--linenumbers requires --bulk")
-    if args.fmt:
+    if args.bulk:
+        macs = read_multiline(
+            linetype="MAC addresses",
+            skip_empty_lines=False,
+        )
+    elif args.file:
+        macs = args.file.read_text(encoding="utf-8").splitlines()
+    else:
+        macs = [args.mac]
+
+    has_custom_format = any(
+        value is not None for value in (args.separator, args.block_size, args.casing)
+    )
+    if args.fmt and not has_custom_format:
         fmt: formatting.MacFormatRule = RecognizedMacFormat[
             RecognizedMacFormat.to_shout_case(args.fmt)
         ].value
-    linenumber = 0
-
-    macs = (
-        read_multiline(linetype="MAC addresses", skip_empty_lines=False)
-        if args.bulk
-        else [args.mac]
-    )
-    padding = (
-        len(
-            str(len(macs)),
+    else:
+        fmt = formatting.MacFormatRule(
+            mac_block_size=args.block_size if args.block_size else 0,
+            mac_case=args.casing if args.casing else "lower",
+            separator=args.separator if args.separator else "",
         )
-        + 2
-    )  # Decimal count + spacing
 
-    for mac in macs:
-        if args.linenumbers:
-            linenumber += 1
-            print(f"{linenumber}.".ljust(padding, " "), end="")
+    table = Table(
+        columns=(
+            "Line",
+            "Input",
+            "Output",
+            "Validity",
+            "Validation Mask",
+        )
+    )
+
+    for idx, mac in enumerate(macs, start=1):
+        running_mac = mac
+
+        is_complete = False
+        status = "Invalid"
         if args.fix_typos:
-            fix_typos_and_mark_invalid(mac)
-        if fmt is not None:
-            print(
-                formatting.custom_format(
-                    mac=mac,
-                    separator=fmt.separator,
-                    block_size=fmt.mac_block_size,
-                    case=fmt.mac_case,
-                )
-            )
-        else:
-            print(
-                formatting.custom_format(
-                    mac=mac,
-                    separator=args.separator,
-                    block_size=args.block_size,
-                    case=args.casing,
-                )
-            )
+            marked_mac = mark_invalid(mac)
+            running_mac = fix_typos_and_mark_invalid(mac)
+            if len(normalize(running_mac)) == 12 and "~" in marked_mac:
+                is_complete = True
+                status = "OK (corrected)"
+        elif len(normalize(running_mac)) == 12:
+            is_complete = "OK"
 
+        _, valmask = MACValidator.validate(mac)
+        running_mac = formatting.custom_format(
+            mac=running_mac,
+            separator=fmt.separator,
+            block_size=fmt.mac_block_size,
+            case=fmt.mac_case,
+        )
+        if bool(MACValidator.mask_is_valid(valmask)):
+            status = "OK"
+        if args.skip_incomplete and not is_complete:
+            continue
+
+        table.append(
+            idx,
+            mac,
+            running_mac,
+            status,
+            valmask.replace("v", "_"),
+        )
+    report = Report(
+        [
+            Section(
+                title="formatting",
+                items=[table],
+            ),
+        ],
+    )
+    print(report.render(get_renderer(args.out_format if args.out_format else "text")))
     return 0
 
 
@@ -84,6 +122,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
           etherlyzer format 001122334455 -p . -s 4
           etherlyzer format O0:1i:22:33:44:s5 --fix-typos
           etherlyzer format -b --fmt hyphenated-triplets-lower
+          etherlyzer format -b --fmt normalized-lower
         """,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -101,9 +140,13 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         action="store_true",
         help="Read multiple MAC addresses interactively.",
     )
-    enum_formatter = parser.add_mutually_exclusive_group(required=False)
-    enum_formatter.add_argument(
-        "-m",
+    source.add_argument(
+        "-f",
+        "--file",
+        type=Path,
+        help="Read MAC addresses from a specified file.",
+    )
+    parser.add_argument(
         "--fmt",
         help="Use a preconfigured format-configuration",
         metavar="FORMAT",
@@ -112,17 +155,24 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         ],
     )
     parser.add_argument(
-        "-l",
-        "--linenumbers",
+        "-o",
+        "--out-format",
+        type=str,
+        help="Select a format for the output",
+        choices=get_render_choices(),
+    )
+    parser.add_argument(
+        "-S",
+        "--skip-incomplete",
         action="store_true",
-        help="Prefix output lines with their corresponding input line number.",
+        default=False,
+        help="Include incomplete MAC adresses whose length != 12",
     )
 
     parser.add_argument(
         "-p",
         "--separator",
         type=str,
-        default=":",
         help="Output separator: ':', '-', '.', or empty (default: ':').",
     )
 
@@ -130,7 +180,6 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         "-s",
         "--block-size",
         type=int,
-        default=2,
         help="Number of hexadecimal characters per block (default: 2).",
     )
 
@@ -139,12 +188,10 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         "--casing",
         type=str,
         choices=["lower", "upper"],
-        default="lower",
         help="Output hexadecimal casing (default: lower).",
     )
 
     parser.add_argument(
-        "-f",
         "--fix-typos",
         action="store_true",
         help="Correct supported typo-like character substitutions before formatting.",

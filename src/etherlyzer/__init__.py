@@ -309,4 +309,5 @@ __all__ = [  # noqa: RUF022
     "normalize",
     "normalize_strict",
     "translation",
+    '__version__'
 ]

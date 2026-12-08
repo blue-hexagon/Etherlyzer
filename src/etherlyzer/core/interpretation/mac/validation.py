@@ -1,5 +1,6 @@
 from enum import StrEnum
 from string import punctuation
+from time import sleep
 
 from etherlyzer.config.knobs import etherlyzer_knobs
 from etherlyzer.core.interpretation.mac.constants import (
@@ -29,13 +30,28 @@ def fix_typos_and_mark_invalid(
 ) -> str:
     """
     Correct typos according to global config settings
-    and otherwise marks a typo invalid with the char '#'
+    and otherwise marks a typo invalid with the char '*'
     """
-    for ch in mac:
+    norm = "".join(char for char in mac if char.isalnum())
+    for ch in norm:
         if ch in typo_tolerance.value:
             mac = mac.replace(ch, typo_tolerance.value[ch])
         elif ch not in HEX_DIGITS:
-            mac = mac.replace(ch, "#")
+            mac = mac.replace(ch, "*")
+    return mac
+
+def mark_invalid(
+    mac: str, typo_tolerance: TypoTolerance = etherlyzer_knobs.typo_tolerance
+) -> str:
+    """
+    Correct typos according to global config settings
+    and otherwise marks a typo invalid with the char '*'
+    """
+    for ch in mac:
+        if ch in HEX_DIGITS:
+            mac = mac
+        elif ch not in HEX_DIGITS:
+            mac = mac.replace(ch, "~")
     return mac
 
 

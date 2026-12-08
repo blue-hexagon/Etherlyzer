@@ -9,9 +9,9 @@ from etherlyzer.core.interpretation.mac.normalization import normalize
 
 @dataclass(slots=True, frozen=True)
 class MacFormatRule:
-    mac_block_size: int = 2
-    mac_case: Literal["upper", "lower"] = "upper"
-    separator: str = "-"
+    mac_block_size: int = 0
+    mac_case: Literal["upper", "lower"] = "lower"
+    separator: str = ""
 
     def __post_init__(self):
         if len(self.separator) > 1:
@@ -179,6 +179,7 @@ def custom_format(
     block_size: int,
     separator: Literal[".", ":", "-"],
     case: Literal["upper", "lower"],
+    skip_normalization: bool = False,
 ) -> str:
     """Format a MAC address using explicitly specified preferences.
 

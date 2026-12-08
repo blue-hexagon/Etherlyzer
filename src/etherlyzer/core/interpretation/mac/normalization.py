@@ -7,6 +7,15 @@ def normalize(mac: str) -> str:
     return mac
 
 
+def normalize_except(mac: str, _except: str | None = None) -> str:
+    if _except is not None and len(_except) != 1:
+        raise ValueError("Except char must be exactly 1 character!")
+
+    mac = mac.strip()
+    mac = "".join(c for c in mac.lower() if c in {HEX_DIGITS, _except})
+    return mac
+
+
 def normalize_strict(mac: str) -> str:
     normalized = normalize(mac)
 

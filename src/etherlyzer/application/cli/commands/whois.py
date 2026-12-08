@@ -151,7 +151,7 @@ def run(args: argparse.Namespace) -> int:
         return 2
 
     status = handle_bulk(context, report, args, raw_input)
-    print(report.render(get_renderer(args.format)))
+    print(report.render(get_renderer(args.out_format if args.out_format else "text")))
     return status
 
 
@@ -172,7 +172,7 @@ Examples:
     source = parser.add_mutually_exclusive_group(required=True)
     parser.add_argument(
         "-o",
-        "--format",
+        "--out-format",
         type=str,
         help="Select a format for the output",
         choices=get_render_choices(),

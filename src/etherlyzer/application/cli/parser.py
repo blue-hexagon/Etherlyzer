@@ -9,11 +9,10 @@ from etherlyzer.application.cli.commands import (
     registries,
     synchronize,
     translate,
-    validate,
     whois,
 )
 from etherlyzer.application.cli.commands.inspect import registration
-from etherlyzer.config.knobs import EtherlyzerKnobs, etherlyzer_knobs
+from etherlyzer.config.knobs import etherlyzer_knobs
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,7 +26,6 @@ def build_parser() -> argparse.ArgumentParser:
 Examples:
   etherlyzer whois 00:11:22:33:44:55
   etherlyzer inspect 00:11:22:33:44:55
-  etherlyzer validate 00-11-22-33-44-55
   etherlyzer format 001122334455
   etherlyzer registries
   etherlyzer sync
@@ -52,7 +50,6 @@ Run `etherlyzer <command> --help` for command-specific options and examples.
     )
 
     whois.register(subparsers)
-    validate.register(subparsers)
     format.register(subparsers)
     registration.register(subparsers)
     registries.register(subparsers)
