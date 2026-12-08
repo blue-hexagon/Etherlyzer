@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
-from time import sleep
 
-from etherlyzer import normalize, normalize_strict
+from etherlyzer import normalize
 from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat

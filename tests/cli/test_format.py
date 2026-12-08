@@ -14,7 +14,7 @@ import pytest
     ],
 )
 def test_format_works(run_cli, assert_output, value: str, expected: str) -> None:
-    result = run_cli("format", "-f", value)
+    result = run_cli("format",'-o','raw','--fmt','colon-separated-lower','--', value)
     assert_output(result, expected)
 
 
@@ -46,5 +46,5 @@ def test_format_definitions_work(
     _format: str,
     expected: str,
 ) -> None:
-    result = run_cli("format", "-m", _format, value)
+    result = run_cli("format","-o","raw", "--fmt", _format, value)
     assert_output(result, expected)
