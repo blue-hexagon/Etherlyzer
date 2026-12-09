@@ -2144,6 +2144,28 @@ sphinxcontrib-serializinghtml = ">=1.1.9"
 test = ["defusedxml (>=0.7.1)"]
 
 [[package]]
+name = "sphinx-argparse"
+version = "0.6.1"
+description = "A sphinx extension that automatically documents argparse commands and options"
+optional = false
+python-versions = ">=3.10"
+groups = ["docs"]
+files = [
+    {file = "sphinx_argparse-0.6.1-py3-none-any.whl", hash = "sha256:5b4c5e8f9194be4a48f0b3918eb5c32434c400e08f92a64fb5343ee282158c4a"},
+    {file = "sphinx_argparse-0.6.1.tar.gz", hash = "sha256:f8be167aedf5670bd7c812ef515968ff4717c63cfc9cb4df5f34b54fd5649c37"},
+]
+
+[package.dependencies]
+docutils = ">=0.19"
+sphinx = ">=5.1.0"
+
+[package.extras]
+docs = ["CommonMark (>=0.5.6)", "furo (>=2024)"]
+lint = ["lxml-stubs (>=0.4)", "mypy (>=1.10)", "ruff (>=0.5)", "types-docutils (>=0.21)"]
+markdown = ["CommonMark (>=0.5.6)"]
+test = ["lxml (>=4.9)", "pytest (>=8.0)", "pytest-cov", "setuptools (>=70.0)", "typing_extensions (>=4.9)"]
+
+[[package]]
 name = "sphinx-autobuild"
 version = "2025.8.25"
 description = "Rebuild Sphinx documentation on changes, with hot reloading in the browser."

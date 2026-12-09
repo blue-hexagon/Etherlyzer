@@ -6,9 +6,8 @@ EtherLyzer provides commands for identifying, inspecting, validating, and format
 
 | Command      | Purpose                                                                                       |
 |--------------|-----------------------------------------------------------------------------------------------|
-| `whois`      | Identify IEEE vendors and organizations for MAC addresses.                                    |
+| `identify`   | Identify IEEE vendors and organizations for MAC addresses.                                    |
 | `inspect`    | Inspect an IEEE assignment and display registry, organization, range, and allocation details. |
-| `validate`   | Validate and normalize MAC addresses with optional diagnostics and filtering.                 |
 | `format`     | Normalize MAC address formatting with optional typo correction.                               |
 | `registries` | Show local IEEE registry metadata and synchronization status.                                 |
 | `sync`       | Synchronize the local IEEE registry database with upstream sources.                           |
@@ -16,7 +15,7 @@ EtherLyzer provides commands for identifying, inspecting, validating, and format
 ## Identify a MAC address
 
 ```text
-etherlyzer whois 00:11:22:33:44:55
+etherlyzer identify 00:11:22:33:44:55
 ```
 
 ## Inspect an IEEE assignment
@@ -63,10 +62,10 @@ etherlyzer <command> -h
 For example:
 
 ```text
-etherlyzer whois -h
+etherlyzer identify -h
 ```
 ```text
-usage: etherlyzer whois [-h] [-o {text,json,csv}] [-p] [-f FILE] [-b] [mac]
+usage: etherlyzer identify [-h] [-o {text,json,csv}] [-p] [-f FILE] [-b] [mac]
 
 Identify IEEE vendors and organizations for one or more MAC addresses.
 
@@ -83,8 +82,8 @@ options:
   -b, --bulk            Read multiple MAC addresses interactively
 
 Examples:
-  etherlyzer whois 00:11:22:33:44:55   Look up a single MAC address
-  etherlyzer whois -b                  Enter MAC addresses interactively
-  etherlyzer whois -f .\macs.txt       Look up MAC addresses from a file
-  etherlyzer whois -bp                 Include unsuccessful lookups
+  etherlyzer identify 00:11:22:33:44:55   Look up a single MAC address
+  etherlyzer identify -b                  Enter MAC addresses interactively
+  etherlyzer identify -f .\macs.txt       Look up MAC addresses from a file
+  etherlyzer identify -bp                 Include unsuccessful lookups
 ```

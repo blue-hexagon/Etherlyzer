@@ -1,4 +1,4 @@
-# MAC Extraction
+# Extraction
 
 ```{eval-rst}
 .. automodule:: etherlyzer.core.interpretation.mac.extraction

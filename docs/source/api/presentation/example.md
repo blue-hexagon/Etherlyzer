@@ -1,4 +1,4 @@
-# Example Reference
+# Example
 
 ## The Report
 

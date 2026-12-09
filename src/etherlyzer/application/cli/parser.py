@@ -9,8 +9,9 @@ from etherlyzer.application.cli.commands import (
     registries,
     synchronize,
     translate,
-    whois,
+    identify,
 )
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.inspect import registration
 from etherlyzer.config.knobs import etherlyzer_knobs
 
@@ -24,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         epilog=r"""
 Examples:
-  etherlyzer whois 00:11:22:33:44:55
+  etherlyzer identify 00:11:22:33:44:55
   etherlyzer inspect 00:11:22:33:44:55
   etherlyzer format 001122334455
   etherlyzer registries
@@ -32,7 +33,7 @@ Examples:
 
 Run `etherlyzer <command> --help` for command-specific options and examples.
 """,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=CLIHelpFormatter,
     )
 
     parser.add_argument(
@@ -49,7 +50,7 @@ Run `etherlyzer <command> --help` for command-specific options and examples.
         required=True,
     )
 
-    whois.register(subparsers)
+    identify.register(subparsers)
     format.register(subparsers)
     registration.register(subparsers)
     registries.register(subparsers)

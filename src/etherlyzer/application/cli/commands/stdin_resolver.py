@@ -8,18 +8,19 @@ from etherlyzer.presentation.reporting.renderers.text import TextRenderer
 
 
 def resolve_input(args: argparse.Namespace, linetype: str = "MAC addresses") -> list[str]:
+    #bulk
     if args.bulk:
         return read_multiline(
             linetype=linetype,
             skip_empty_lines=False,
         )
-
+    # file
     if args.file is not None:
         return args.file.read_text(encoding="utf-8").splitlines()
-
+    # ?
     if args.mac is not None:
         return [args.mac]
-
+    # raw
     if not sys.stdin.isatty():
         return sys.stdin.read().splitlines()
 
@@ -38,7 +39,7 @@ def do_render(
     # format
     do_render(report, args, cols=("Output",))
 
-    # whois
+    # identify
     do_render(report, args, cols=("Organization",))
 
     # Multiple columns

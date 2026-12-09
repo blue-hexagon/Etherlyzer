@@ -26,7 +26,7 @@ Start by validating the address, identifying its registered organization, and ex
 | Step | Command                                       | Purpose                                                               |
 |------|-----------------------------------------------|-----------------------------------------------------------------------|
 | 1    | `etherlyzer validate 00:20:AF:1B:07:FA`       | Validate and normalize the input                                      |
-| 2    | `etherlyzer whois 00:20:AF:1B:07:FA`          | Identify the IEEE registrant                                          |
+| 2    | `etherlyzer identify 00:20:AF:1B:07:FA`       | Identify the IEEE registrant                                          |
 | 3    | `etherlyzer inspect mac 00:20:AF:1B:07:FA -a` | Examine address structure, registry metadata, and related allocations |
 
 :::
@@ -43,11 +43,11 @@ values.
 | Step | Command                                            | Purpose                                                  |
 |------|----------------------------------------------------|----------------------------------------------------------|
 | 1    | `etherlyzer extract -f capture.pcap -ul`           | Extract unique addresses with their first packet numbers |
-| 2    | `etherlyzer whois -b`                              | Identify registered organizations                        |
+| 2    | `etherlyzer identify -b`                              | Identify registered organizations                        |
 | 3    | `etherlyzer inspect mac 00:20:AF:1B:07:FA -a`      | Investigate an address of interest                       |
 | 4    | `etherlyzer translate 00:20:AF:1B:07:FA -t binary` | Examine its individual bits                              |
 
-Copy the extracted addresses into the interactive `whois` session and terminate input with `;;;`.
+Copy the extracted addresses into the interactive `identify` session and terminate input with `;;;`.
 
 The packet numbers from the extraction step can be used to locate the corresponding frames in Wireshark.
 
@@ -65,7 +65,7 @@ Standardize notation, validate input, and enrich an existing inventory with IEEE
 |------|--------------------------------------------|-----------------------------------------------|
 | 1    | `etherlyzer format -b -p : -s 2 -c upper`  | Standardize hexadecimal notation              |
 | 2    | `etherlyzer validate -bli`                 | Validate input and retain line numbers        |
-| 3    | `etherlyzer whois -f macs.txt -lcp -d ";"` | Generate semicolon-delimited registry results |
+| 3    | `etherlyzer identify -f macs.txt -lcp -d ";"` | Generate semicolon-delimited registry results |
 
 The commands operate on their respective inputs; the normalized addresses must be transferred between steps or saved to
 `macs.txt` before the file-based lookup.
@@ -101,7 +101,7 @@ These byte values may provide clues about malformed Ethernet frames, unexpected 
 protocol-header misalignment.
 
 For a detailed investigation involving thousands of unexpected MAC addresses, see the MAC autopsy case study in 
-[`inspect`](../cli/inspect.md).
+[`inspect`](../guides/inspect.md).
 
 :::{warning} Recurring byte patterns are investigative clues, not proof of packet corruption or malicious activity.
 
@@ -115,7 +115,7 @@ Investigate the allocations associated with an organization using locally synchr
 | Step | Command                                       | Purpose                                |
 |------|-----------------------------------------------|----------------------------------------|
 | 1    | `etherlyzer sync --status`                    | Check local registry expiration status |
-| 2    | `etherlyzer whois 00:20:AF:1B:07:FA`          | Identify the registered organization   |
+| 2    | `etherlyzer identify 00:20:AF:1B:07:FA`          | Identify the registered organization   |
 | 4    | `etherlyzer inspect mac 00:20:AF:1B:07:FA -b` | List associated registered blocks      |
 
 Alternatively, display all available inspection details:
@@ -140,16 +140,16 @@ Use this table when you know what you want to accomplish but aren't sure which c
 
 | I want to...                                       | Command                                                 |
 |----------------------------------------------------|---------------------------------------------------------|
-| Discover MAC addresses in logs or packet captures  | [`extract`](../cli/extract.md)                          |
-| Remove duplicates from extracted addresses         | [`extract -u`](../cli/extract.md#duplicate-filtering)   |
-| Standardize address notation                       | [`format`](../cli/format.md)                            |
-| Correct supported typing mistakes                  | [`format -f`](../cli/format.md#typo-correction)         |
-| Validate input and identify malformed entries      | [`validate`](../cli/validate.md)                        |
-| Output only successfully normalized addresses      | [`validate -v`](../cli/validate.md#output-controls)     |
-| Identify an IEEE-registered organization           | [`whois`](../cli/whois.md)                              |
-| Examine address properties and IEEE classification | [`inspect`](../cli/inspect.md)                          |
-| Investigate related vendor allocations             | [`inspect -b`](../cli/inspect.md#related-vendor-blocks) |
-| Convert a MAC address to decimal                   | [`translate`](../cli/translate.md)                      |
+| Discover MAC addresses in logs or packet captures  | [`extract`](../guides/extract.md)                          |
+| Remove duplicates from extracted addresses         | [`extract -u`](../guides/extract.md#duplicate-filtering)   |
+| Standardize address notation                       | [`format`](../guides/format.md)                            |
+| Correct supported typing mistakes                  | [`format -f`](../guides/format.md#typo-correction)         |
+| Validate input and identify malformed entries      | [`validate`](../guides/validate.md)                        |
+| Output only successfully normalized addresses      | [`validate -v`](../guides/validate.md#output-controls)     |
+| Identify an IEEE-registered organization           | [`identify`](../guides/identify.md)                              |
+| Examine address properties and IEEE classification | [`inspect`](../guides/inspect.md)                          |
+| Investigate related vendor allocations             | [`inspect -b`](../guides/inspect.md#related-vendor-blocks) |
+| Convert a MAC address to decimal                   | [`translate`](../guides/translate.md)                      |
 | Examine individual decimal octets                  | `translate -t decimal_bytes`                            |
 | Examine address bits                               | `translate -t binary`                                   |
 | Reverse the bit order within each octet            | `translate -t bit_reversed`                             |
@@ -164,10 +164,10 @@ Use `etherlyzer <command> --help` for the complete command-specific reference.
 
 | Documentation                           | Focus                                                        |
 |-----------------------------------------|--------------------------------------------------------------|
-| [`extract`](../cli/extract.md)     | Source formats, scanning behavior, and extraction options    |
-| [`format`](../cli/format.md)       | Notation, block sizes, casing, and typo correction           |
-| [`validate`](../cli/validate.md)   | Validation rules, masks, and normalized output               |
-| [`translate`](../cli/translate.md) | Numerical, binary, and byte representations                  |
-| [`whois`](../cli/whois.md)         | IEEE registry lookups and organization identification        |
-| [`inspect`](../cli/inspect.md)     | Address classification, allocation analysis, and MAC autopsy |
+| [`extract`](../guides/extract.md)     | Source formats, scanning behavior, and extraction options    |
+| [`format`](../guides/format.md)       | Notation, block sizes, casing, and typo correction           |
+| [`validate`](../guides/validate.md)   | Validation rules, masks, and normalized output               |
+| [`translate`](../guides/translate.md) | Numerical, binary, and byte representations                  |
+| [`identify`](../guides/identify.md)         | IEEE registry lookups and organization identification        |
+| [`inspect`](../guides/inspect.md)     | Address classification, allocation analysis, and MAC autopsy |
 | {doc}`../guides/synchronization`        | Registry synchronization and offline operation               |

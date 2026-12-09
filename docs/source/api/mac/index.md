@@ -1,4 +1,4 @@
-# MAC Addresses
+# MAC
 
 ```{toctree}
 :maxdepth: 2

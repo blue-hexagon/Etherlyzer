@@ -1,4 +1,4 @@
-# MAC Inspection
+# Inspection
 
 ## Queries
 
