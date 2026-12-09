@@ -1,4 +1,4 @@
-# Example Reference
+# Example
 
 This page provides reference examples for the MAC analysis submodule within Etherlyzer.
 

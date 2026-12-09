@@ -286,8 +286,8 @@ representation is appropriate.
 The CLI provides interactive and batch-oriented access to the same underlying capabilities.
 
 ```console
-# whois bulk example
-etherlyzer whois -f addrs.txt -p
+# identify bulk example
+etherlyzer identify -f addrs.txt -p
 
 ╭──────┬───────────────────┬──────────┬────────────┬─────────────────────────────────────────────────┬────────────────────────────────────┬───────────────────────────────────────┬───────────────────────────────────────────────╮
 │ Line │ Input             │ Registry │ Assignment │ Organization                                    │ Form                               │ Identity                              │ Resolution                                    │

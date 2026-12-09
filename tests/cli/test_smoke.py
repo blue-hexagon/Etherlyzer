@@ -10,7 +10,7 @@ import pytest
         ["extract", "--help"],
         ["inspect", "--help"],
         ["format", "--help"],
-        ["whois", "--help"],
+        ["identify", "--help"],
         ["translate", "--help"],
         ["sync", "--help"],
         ["registries", "--help"],

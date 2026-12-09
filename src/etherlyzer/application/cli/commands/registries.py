@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.services.registry import get_registry_entries
 from etherlyzer.presentation.reporting.model import Report
 from etherlyzer.presentation.reporting.renders import get_renderer
@@ -26,7 +27,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
 Example:
   etherlyzer registries
 """,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=CLIHelpFormatter,
     )
 
     parser.set_defaults(func=run)

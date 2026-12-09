@@ -36,7 +36,32 @@ extensions = [
     "sphinxcontrib.mermaid",
     "sphinx_autodoc_typehints",
     "sphinx_sitemap",
+    "sphinxarg.ext",
 ]
+
+templates_path = ["_templates"]
+
+sphinxarg_full_subcommand_name = True
+sphinxarg_build_commands_index = True
+sphinxarg_commands_index_in_toctree = False
+
+
+def page_template(app, pagename, templatename, context, doctree):
+    if pagename.startswith("cli/"):
+        context["body"] = (
+            '<div class="cli-argparse">'
+            + context.get("body", "")
+            + "</div>"
+        )
+
+    if pagename == "commands-index":
+        return "command-index.html"
+
+    return templatename
+
+def setup(app):
+    app.connect("html-page-context", page_template)
+    app.add_css_file("css/commands.css")
 
 
 # MERMAID
@@ -105,6 +130,7 @@ todo_include_todos = False
 nitpicky = True
 html_css_files = [
     "custom.css",
+    "commands.css"
 ]
 html_permalinks_icon = "#"
 

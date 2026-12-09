@@ -162,7 +162,7 @@ function Help {
 }
 function WatchSphinx {
      Invoke-Step "Sphinx clean + autobuild server" {
-        .\docs\make.bat "clean" ; sphinx-autobuild "docs/source" "docs/build/html"
+        .\docs\make.bat "clean" ; sphinx-autobuild "docs/source" "docs/build/html" --ignore "*commands-index.rst"
     }
 }
 

@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from etherlyzer import normalize
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat
@@ -115,29 +116,48 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
           etherlyzer format -b --fmt hyphenated-triplets-lower
           etherlyzer format -b --fmt normalized-lower
         """,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=CLIHelpFormatter,
     )
 
-    source = parser.add_mutually_exclusive_group(required=False)
-    source.add_argument(
+    input_group = parser.add_argument_group(
+        "Input Sources",
+        "Select how MAC addresses are supplied to the command.",
+    )
+
+    format_group = parser.add_argument_group(
+        "Formatting",
+        "Control the structure and representation of MAC addresses.",
+    )
+
+    correction_group = parser.add_argument_group(
+        "Correction and Filtering",
+        "Control how malformed and incomplete addresses are handled.",
+    )
+
+    output_group = parser.add_argument_group(
+        "Output",
+        "Control how results are rendered.",
+    )
+    ############################################################################
+    input_group.add_argument(
         "mac",
         nargs="?",
         help="MAC address to format.",
     )
 
-    source.add_argument(
+    input_group.add_argument(
         "-b",
         "--bulk",
         action="store_true",
         help="Read multiple MAC addresses interactively.",
     )
-    source.add_argument(
+    input_group.add_argument(
         "-f",
         "--file",
         type=Path,
         help="Read MAC addresses from a specified file.",
     )
-    parser.add_argument(
+    format_group.add_argument(
         "--fmt",
         help="Use a preconfigured format-configuration",
         metavar="FORMAT",
@@ -145,14 +165,14 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             RecognizedMacFormat.to_kebab_case(key) for key in RecognizedMacFormat.get_options()
         ],
     )
-    parser.add_argument(
+    format_group.add_argument(
         "-o",
         "--out-format",
         type=str,
         help="Select a format for the output",
         choices=get_render_choices(),
     )
-    parser.add_argument(
+    format_group.add_argument(
         "-S",
         "--skip-incomplete",
         action="store_true",
@@ -160,21 +180,21 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         help="Include incomplete MAC adresses whose length != 12",
     )
 
-    parser.add_argument(
+    output_group.add_argument(
         "-p",
         "--separator",
         type=str,
         help="Output separator: ':', '-', '.', or empty (default: ':').",
     )
 
-    parser.add_argument(
+    output_group.add_argument(
         "-s",
         "--block-size",
         type=int,
         help="Number of hexadecimal characters per block (default: 2).",
     )
 
-    parser.add_argument(
+    output_group.add_argument(
         "-c",
         "--casing",
         type=str,
@@ -182,7 +202,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         help="Output hexadecimal casing (default: lower).",
     )
 
-    parser.add_argument(
+    correction_group.add_argument(
         "--fix-typos",
         action="store_true",
         help="Correct supported typo-like character substitutions before formatting.",

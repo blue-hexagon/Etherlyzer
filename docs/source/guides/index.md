@@ -1,6 +1,6 @@
 # Guides
 
-Task-oriented guides for using the EtherLyzer command-line interface.
+Task-oriented guides for using EtherLyzer and the command-line interface.
 
 ```{toctree}
 :maxdepth: 0
@@ -8,4 +8,9 @@ Task-oriented guides for using the EtherLyzer command-line interface.
 registries
 synchronization
 configuration
+extract
+format
+translate
+identify
+inspect
 ```

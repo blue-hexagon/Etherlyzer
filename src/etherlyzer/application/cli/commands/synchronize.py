@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import time
 
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.infrastructure.registry.provider import RegistryProvider
 
 
@@ -64,7 +65,7 @@ Examples:
   etherlyzer sync --force          Force synchronization of all registries
   etherlyzer sync -f MA-L MA-M     Force synchronization of selected registries
         """,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=CLIHelpFormatter,
     )
     actions = parser.add_mutually_exclusive_group()
 

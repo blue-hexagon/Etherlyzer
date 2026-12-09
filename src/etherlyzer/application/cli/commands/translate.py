@@ -5,6 +5,7 @@ import sys
 from enum import StrEnum
 from pathlib import Path
 
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import resolve_input
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import translation
@@ -113,43 +114,62 @@ Examples:
   etherlyzer translate -bl -t decimal
   etherlyzer translate -bl -t all
 """,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=CLIHelpFormatter,
     )
 
-    source = parser.add_mutually_exclusive_group(required=True)
+    input_group = parser.add_argument_group(
+        "Input Sources",
+        "Select how MAC addresses are supplied to the command.",
+    )
 
-    source.add_argument(
+    format_group = parser.add_argument_group(
+        "Formatting",
+        "Control the structure and representation of MAC addresses.",
+    )
+
+    correction_group = parser.add_argument_group(
+        "Correction and Filtering",
+        "Control how malformed and incomplete addresses are handled.",
+    )
+
+    output_group = parser.add_argument_group(
+        "Output",
+        "Control how results are rendered.",
+    )
+    ############################################################################
+
+    input_group.add_argument(
         "mac",
         nargs="?",
         help="MAC address to translate.",
     )
 
-    source.add_argument(
+    input_group.add_argument(
         "-b",
         "--bulk",
         action="store_true",
         help="Read multiple MAC addresses interactively.",
     )
-    source.add_argument(
+    input_group.add_argument(
         "-f",
         "--file",
         type=Path,
         help="Read MAC addresses from a specified file.",
     )
 
-    parser.add_argument(
+    output_group.add_argument(
         "-l",
         "--linenumbers",
         action="store_true",
         help="Prefix output with the original input line number.",
     )
-    parser.add_argument(
+    correction_group.add_argument(
         "--parse-invalid-macs",
         action="store_true",
         help="Allow parsing of invalid MAC addresses (using semi-strict normalization).",
     )
 
-    parser.add_argument(
+    format_group.add_argument(
         "-t",
         "--to",
         choices=REPRESENTATIONS,

@@ -1,0 +1,465 @@
+/* ==========================================================================
+   Command Reference — Design Tokens
+   ========================================================================== */
+
+.cli-reference {
+    --cli-accent: var(--color-brand-content);
+    --cli-surface: var(--color-background-secondary);
+    --cli-border: var(--color-background-border);
+    --cli-text: var(--color-foreground-primary);
+    --cli-muted: var(--color-foreground-secondary);
+
+    --cli-radius: 6px;
+    --cli-transition: 150ms ease;
+}
+
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.cli-reference .cli-header {
+    margin-bottom: 2rem;
+}
+
+.cli-reference .cli-eyebrow {
+    display: block;
+
+    margin-bottom: 1.75rem;
+
+    color: var(--cli-accent);
+
+    font-family: var(--font-stack--monospace);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+.cli-reference .cli-header h1 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+}
+
+.cli-reference .cli-introduction {
+    max-width: 65ch;
+
+    margin: 0;
+
+    color: var(--cli-muted);
+
+    font-size: 0.95rem;
+    line-height: 1.75;
+}
+
+
+/* ==========================================================================
+   Command Search
+   ========================================================================== */
+
+.cli-reference .cli-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+
+    border: 1px solid var(--cli-border);
+    border-radius: var(--cli-radius);
+
+    background: var(--cli-surface);
+    color: var(--cli-muted);
+
+    transition: border-color var(--cli-transition);
+}
+
+.cli-reference .cli-search:focus-within {
+    border-color: var(--cli-accent);
+}
+
+.cli-reference .cli-search svg {
+    flex-shrink: 0;
+}
+
+.cli-reference .cli-search input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: var(--cli-text);
+
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.cli-reference .cli-search input::placeholder {
+    color: var(--cli-muted);
+}
+
+.cli-reference .cli-count {
+    flex-shrink: 0;
+
+    color: var(--cli-muted);
+
+    font-family: var(--font-stack--monospace);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================================
+   Command Catalog
+   ========================================================================== */
+
+.cli-reference .command-index {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+
+    margin: 1.5rem 0;
+}
+
+
+/* ==========================================================================
+   Command Entry
+   ========================================================================== */
+
+.cli-reference a.command-card,
+.cli-reference a.command-card:visited {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    margin-inline-start: calc(var(--command-depth, 0) * 1.5rem);
+    padding: 1.125rem 1.25rem;
+
+    border: 1px solid var(--cli-border);
+    border-radius: var(--cli-radius);
+
+    background: var(--cli-surface);
+    color: var(--cli-text);
+
+    text-decoration: none !important;
+
+    transition: border-color var(--cli-transition),
+    background-color var(--cli-transition);
+}
+
+.cli-reference a.command-card:hover {
+    border-color: var(--cli-accent);
+    background: var(--color-background-hover, var(--cli-surface));
+}
+
+.cli-reference a.command-card:focus-visible {
+    outline: 2px solid var(--cli-accent);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   Nested Commands
+   ========================================================================== */
+
+.cli-reference .command-card[data-depth="0"] {
+    border-inline-start: 3px solid var(--cli-accent);
+
+    margin-bottom: 0.5rem;
+}
+
+.cli-reference .command-card[data-depth="2"],
+.cli-reference .command-card[data-depth="3"] {
+    background: transparent;
+}
+
+
+/* ==========================================================================
+   Command Content
+   ========================================================================== */
+
+.cli-reference .command-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.cli-reference .command-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.cli-reference code.command-name {
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+    color: var(--cli-accent);
+
+    font-family: var(--font-stack--monospace);
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.cli-reference .command-description {
+    margin: 0.5rem 0 0;
+
+    color: var(--cli-muted);
+
+    font-size: 0.825rem;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+
+/* ==========================================================================
+   Command Classification
+   ========================================================================== */
+
+.cli-reference .command-type {
+    padding: 0.125rem 0.4rem;
+
+    border: 1px solid var(--cli-border);
+    border-radius: 4px;
+
+    color: var(--cli-muted);
+
+    font-family: var(--font-stack--monospace);
+    font-size: 0.625rem;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+
+/* ==========================================================================
+   Navigation Indicator
+   ========================================================================== */
+
+.cli-reference .command-arrow {
+    flex-shrink: 0;
+
+    color: var(--cli-muted);
+
+    opacity: 0.45;
+
+    transition: transform var(--cli-transition),
+    opacity var(--cli-transition),
+    color var(--cli-transition);
+}
+
+.cli-reference .command-card:hover .command-arrow {
+    transform: translateX(3px);
+    color: var(--cli-accent);
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   Empty State & Filtering
+   ========================================================================== */
+
+.cli-reference .command-card[hidden],
+.cli-reference .command-empty[hidden] {
+    display: none;
+}
+
+.cli-reference .command-empty {
+    padding: 2rem;
+
+    border: 1px dashed var(--cli-border);
+    border-radius: var(--cli-radius);
+
+    color: var(--cli-muted);
+
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+
+/* ==========================================================================
+   Responsive Layout
+   ========================================================================== */
+
+@media (max-width: 600px) {
+    .cli-reference a.command-card {
+        padding: 0.875rem 1rem;
+
+        margin-inline-start: calc(var(--command-depth, 0) * 0.625rem);
+    }
+
+    .cli-reference .command-heading {
+        gap: 0.375rem;
+    }
+
+    .cli-reference .command-arrow {
+        display: none;
+    }
+}
+
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .cli-reference *,
+    .cli-reference *::before,
+    .cli-reference *::after {
+        transition: none;
+    }
+}
+
+
+/* ==========================================================================
+   ==========================================================================
+   ==========================================================================
+   CLI Reference — Argument Documentation
+   ========================================================================== */
+
+.cli-argparse {
+    --cli-accent: var(--color-brand-content);
+    --cli-border: var(--color-background-border);
+    --cli-surface: var(--color-background-secondary);
+    --cli-muted: var(--color-foreground-secondary);
+
+    margin-top: 1.5rem;
+}
+
+
+/* ==========================================================================
+   Argument Groups
+   ========================================================================== */
+
+.cli-argparse h2 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.65rem;
+
+    border-bottom: 1px solid var(--cli-border);
+
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.cli-argparse h3 {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Usage Syntax
+   ========================================================================== */
+
+.cli-argparse div.highlight {
+    border: 1px solid var(--cli-border);
+    border-inline-start: 3px solid var(--cli-accent);
+    border-radius: 6px;
+}
+
+.cli-argparse pre {
+    padding: 1rem;
+
+    font-size: 0.8rem;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================================
+   Argument Definitions
+   ========================================================================== */
+
+.cli-argparse dl {
+    display: block;
+    margin: 0;
+}
+
+.cli-argparse dl > dt {
+    display: block;
+
+    width: auto;
+    margin: 0;
+    padding: 1rem 0 0.35rem;
+
+    border: none;
+    border-radius: 0;
+
+    background: transparent;
+}
+
+.cli-argparse dl > dt code {
+    padding: 0.25rem 0.5rem;
+
+    border: 1px solid var(--cli-border);
+    border-radius: 4px;
+
+    background: var(--cli-surface);
+    color: var(--cli-accent);
+
+    font-family: var(--font-stack--monospace);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Argument Descriptions
+   ========================================================================== */
+
+.cli-argparse dl > dd {
+    margin: 0;
+    padding: 0.35rem 0 1rem;
+
+    border-bottom: 1px solid var(--cli-border);
+
+    color: var(--color-foreground-primary);
+
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
+
+.cli-argparse dl > dd > p {
+    margin: 0.4rem 0;
+}
+
+.cli-argparse dl > dd:last-child {
+    border-bottom: none;
+}
+
+
+/* ==========================================================================
+   Metadata
+   ========================================================================== */
+
+.cli-argparse dd code {
+    padding: 0.125rem 0.35rem;
+
+    border: 1px solid var(--cli-border);
+    border-radius: 3px;
+
+    background: var(--cli-surface);
+
+    font-size: 0.75rem;
+}
+
+
+/* ==========================================================================
+   Section Layout
+   ========================================================================== */
+
+.cli-argparse section {
+    margin-top: 1.75rem;
+}

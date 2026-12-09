@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.inspect.router import dispatch
 from etherlyzer.infrastructure.registry.family import RegistryFamily
 
@@ -24,7 +25,7 @@ Examples:
   etherlyzer inspect ip_ucast 192.32.67.0/21
   etherlyzer inspect ip_mcast 224.0.0.1
 """,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=CLIHelpFormatter,
     )
 
     type_parsers = parser.add_subparsers(

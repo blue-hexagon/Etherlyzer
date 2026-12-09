@@ -102,7 +102,7 @@ An expired dataset does not necessarily mean that its contents are invalid; it i
 
 Once IEEE registry datasets have been synchronized, EtherLyzer performs lookups against its local database.
 
-Commands such as `whois` and `inspect` can therefore resolve available registry information without querying an external lookup service for each address.
+Commands such as `identify` and `inspect` can therefore resolve available registry information without querying an external lookup service for each address.
 
 | Operation                                        | Internet access |
 |--------------------------------------------------|-----------------|
@@ -143,5 +143,5 @@ usage: etherlyzer sync [-h] [-s [REGISTRY ...] | -f [REGISTRY ...]]
 
 - {doc}`configuration` — Configure synchronization intervals and application behavior.
 - {doc}`registries` — Understand locally stored IEEE registry datasets.
-- {doc}`../cli/whois` — Identify registered organizations using local registry data.
-- {doc}`../cli/inspect` — Inspect IEEE assignments and related allocation information.
+- {doc}`../guides/identify` — Identify registered organizations using local registry data.
+- {doc}`../guides/inspect` — Inspect IEEE assignments and related allocation information.

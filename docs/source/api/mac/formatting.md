@@ -1,4 +1,4 @@
-# MAC Formatting
+# Formatting
 
 ```{eval-rst}
 .. automodule:: etherlyzer.core.interpretation.mac.formatting

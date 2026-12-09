@@ -3,7 +3,9 @@ from __future__ import annotations
 import argparse
 from collections.abc import Iterator
 from pathlib import Path
+from textwrap import dedent
 
+from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.extraction import (
@@ -76,57 +78,74 @@ def register(
             "representations embedded in text. Supports PCAP, PCAPNG, "
             "and arbitrary text files."
         ),
-        epilog=r"""
-Examples:
-  etherlyzer extract -f capture.txt
-  etherlyzer extract -f capture.bin
-  etherlyzer extract -b
-  etherlyzer extract -f capture.txt -l
-  etherlyzer extract -f capture.txt -u
-  etherlyzer extract -f capture.txt -p . -s 4
-  etherlyzer extract -f capture.txt -c upper
-""",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=dedent(r"""
+            **Examples:**
+
+            ```text
+              etherlyzer extract -f capture.txt
+              etherlyzer extract -f capture.bin
+              etherlyzer extract -b
+              etherlyzer extract -f capture.txt -l
+              etherlyzer extract -f capture.txt -u
+              etherlyzer extract -f capture.txt -p . -s 4
+              etherlyzer extract -f capture.txt -c upper
+              ```
+"""),
+        formatter_class=CLIHelpFormatter,
     )
 
-    source = parser.add_mutually_exclusive_group(required=True)
+    input_group = parser.add_argument_group(
+        "Input Sources",
+        "Select how MAC addresses are supplied to the command.",
+    )
 
-    source.add_argument(
+    format_group = parser.add_argument_group(
+        "Formatting",
+        "Control the structure and representation of MAC addresses.",
+    )
+
+    output_group = parser.add_argument_group(
+        "Output",
+        "Control how results are rendered.",
+    )
+    ############################################################################
+
+    input_group.add_argument(
         "-f",
         "--file",
         type=Path,
         help="Read and scan a text or binary file.",
     )
 
-    source.add_argument(
+    input_group.add_argument(
         "-b",
         "--bulk",
         action="store_true",
         help="Read text interactively for MAC extraction.",
     )
 
-    parser.add_argument(
+    format_group.add_argument(
         "-l",
         "--offsets",
         action="store_true",
         help="Show byte offsets for text or packet numbers for packet captures.",
     )
 
-    parser.add_argument(
+    output_group.add_argument(
         "-u",
         "--unique",
         action="store_true",
         help="Only output the first occurrence of each MAC address.",
     )
 
-    parser.add_argument(
+    format_group.add_argument(
         "-p",
         "--separator",
         default=":",
         help="Output separator (default: ':').",
     )
 
-    parser.add_argument(
+    format_group.add_argument(
         "-s",
         "--block-size",
         type=int,
@@ -134,7 +153,7 @@ Examples:
         help="Number of hexadecimal characters per block (default: 2).",
     )
 
-    parser.add_argument(
+    format_group.add_argument(
         "-c",
         "--casing",
         choices=["lower", "upper"],

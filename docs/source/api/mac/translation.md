@@ -1,4 +1,4 @@
-# MAC Translation
+# Translation
 
 :::{note} All documented functions herein, are statically defined.
 :::

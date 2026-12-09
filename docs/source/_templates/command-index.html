@@ -1,0 +1,148 @@
+{% extends "page.html" %}
+
+{% block content %}
+
+<div class="cli-reference">
+
+    <header class="cli-header">
+        <span class="cli-eyebrow"></span>
+
+        <h1>Command Reference</h1>
+
+        <p class="cli-introduction">
+            Explore the EtherLyzer command-line interface.
+            Select a command to view its arguments,
+            options and usage syntax.
+        </p>
+
+        <div class="cli-search">
+            <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+            >
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m16 16 5 5"></path>
+            </svg>
+
+            <input
+                id="command-search"
+                type="search"
+                placeholder="Filter commands..."
+                aria-label="Filter commands"
+                autocomplete="off"
+            >
+
+            <span id="command-count"
+                  class="cli-count"
+                  aria-live="polite">
+            </span>
+        </div>
+    </header>
+
+    <div class="command-index">
+
+        {% for letter, entries in content %}
+            {% for entry in entries %}
+
+                {% set depth = entry[0].split() | length - 1 %}
+
+                <a
+                    class="command-card"
+                    href="{{ pathto(entry[2]) }}#{{ entry[3] }}"
+                    data-depth="{{ depth }}"
+                    style="--command-depth: {{ [depth - 1, 0] | max }}"
+                >
+
+                    <div class="command-content">
+
+                        <div class="command-heading">
+
+                            <code class="command-name">
+                                {{ entry[0] }}
+                            </code>
+
+                            <span class="command-type">
+                                {% if depth == 0 %}
+                                    CLI
+                                {% elif depth == 1 %}
+                                    Command
+                                {% else %}
+                                    Subcommand
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        {% if entry[6] and entry[6] != "No description." %}
+                            <p class="command-description">
+                                {{ entry[6] }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+                    <svg
+                        class="command-arrow"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                    >
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+
+                </a>
+
+            {% endfor %}
+        {% endfor %}
+
+    </div>
+
+    <div id="command-empty" class="command-empty" hidden>
+        No commands match your search.
+    </div>
+
+</div>
+
+<script>
+    (() => {
+        const search = document.getElementById("command-search");
+        const count = document.getElementById("command-count");
+        const empty = document.getElementById("command-empty");
+        const cards = [...document.querySelectorAll(".command-card")];
+
+        function filterCommands() {
+            const query = search.value.trim().toLowerCase();
+            let visible = 0;
+
+            for (const card of cards) {
+                const matches = card.textContent
+                    .toLowerCase()
+                    .includes(query);
+
+                card.hidden = !matches;
+
+                if (matches) {
+                    visible++;
+                }
+            }
+
+            count.textContent = `${visible} / ${cards.length}`;
+            empty.hidden = visible !== 0;
+        }
+
+        search.addEventListener("input", filterCommands);
+        filterCommands();
+    })();
+</script>
+
+{% endblock content %}

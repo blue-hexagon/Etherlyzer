@@ -1,14 +1,19 @@
 # CLI Reference
 
-This section covers the basics of using the command-line interface.
+EtherLyzer provides a composable command-line interface for
+formatting, extracting, translating, validating and inspecting
+Ethernet identifiers and IEEE registry data.
 
 ```{toctree}
-:maxdepth: 0
+:maxdepth: 2
 
+Overview </commands-index>
+global
 extract
-validate
 format
 translate
-whois
+identify
 inspect
+registries
+sync
 ```
