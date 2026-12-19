@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
 type ReportValue = str | int | float | bool | None
+type ReportNode = Item | Section | Table
 
 
 @dataclass(frozen=True, slots=True)

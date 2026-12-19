@@ -1,4 +1,3 @@
-
 import pytest
 
 from etherlyzer.core.interpretation.ethertype.classifier import (

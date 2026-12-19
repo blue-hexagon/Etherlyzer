@@ -9,9 +9,10 @@ from pathlib import Path
 
 from etherlyzer.core.interpretation.mac.formatting import (
     MAC_RE_PATTERNS,
-    MacFormatRule,
 )
-from etherlyzer.core.interpretation.mac.normalization import normalize_strict
+from etherlyzer.core.interpretation.mac.normalization import MACFilterNormalizer
+
+mac_filter_normalizer = MACFilterNormalizer(require_full_address=True)
 
 
 @dataclass(slots=True, frozen=True)
@@ -29,7 +30,7 @@ class ExtractedMacAddress:
     # Byte offset in the original input, despite the existing field name.
     charstream_index: int
     addr: str
-    format: MacFormatRule
+    format: str  # MacFormatRule
 
 
 def extract_unique_pcap_macs(pcap_fp: Path) -> set[str]:
@@ -54,8 +55,8 @@ def _extract_pcap_macs(path: Path) -> Iterator[ExtractedMacPair]:
 
             yield ExtractedMacPair(
                 packet_number=packet_number,
-                src=normalize_strict(ethernet.src),
-                dst=normalize_strict(ethernet.dst),
+                src=mac_filter_normalizer(ethernet.src),
+                dst=mac_filter_normalizer(ethernet.dst),
             )
 
 
@@ -82,7 +83,7 @@ def extract_from_bytestream(
 
     for fmt, match in matches:
         raw = re.sub(rb"[^0-9A-Fa-f]", b"", match.group())
-        address = normalize_strict(raw.decode("ascii"))
+        address = mac_filter_normalizer(raw.decode("ascii"))
         offset = match.start()
 
         # Suppress the same occurrence matched by multiple patterns.

@@ -16,10 +16,10 @@ from etherlyzer.core.interpretation.mac.classifier import (
     get_mac_structure,
 )
 from etherlyzer.core.interpretation.mac.constants import (
-    HEX_DIGITS,
-    LENIENT_TYPOS,
-    RELAXED_TYPOS,
-    STRICT_TYPOS,
+    AffixTolerance,
+    SeparatorTolerance,
+    ToleranceMatrix,
+    TypoTolerance,
 )
 from etherlyzer.core.interpretation.mac.formatting import MacFormatRule, RecognizedMacFormat
 from etherlyzer.core.interpretation.mac.inspection import (
@@ -30,7 +30,7 @@ from etherlyzer.core.interpretation.mac.inspection import (
     MacResolution,
     inspect,
 )
-from etherlyzer.core.interpretation.mac.normalization import normalize, normalize_strict
+from etherlyzer.core.interpretation.mac.normalization import MACFilterNormalizer, MACNormalizer
 from etherlyzer.domain.entry.ethertype import EtherTypeEntry
 from etherlyzer.domain.entry.mac import MACAllocationEntry
 
@@ -284,10 +284,6 @@ def inspect_ethertype(ethertype: str) -> EtherTypeStruct:
 
 
 __all__ = [  # noqa: RUF022
-    "HEX_DIGITS",
-    "LENIENT_TYPOS",
-    "RELAXED_TYPOS",
-    "STRICT_TYPOS",
     "EtherTypeStruct",
     "MacForm",
     "MacIdentity",
@@ -306,8 +302,12 @@ __all__ = [  # noqa: RUF022
     "EtherTypeFieldType",
     "inspect_mac",
     "lookup_mac",
-    "normalize",
-    "normalize_strict",
+    "ToleranceMatrix",
+    "AffixTolerance",
+    "SeparatorTolerance",
+    "TypoTolerance",
+    "MACFilterNormalizer",
+    "MACNormalizer",
     "translation",
-    '__version__'
+    "__version__",
 ]

@@ -1,10 +1,10 @@
 from etherlyzer.infrastructure.registry.provider import RegistryProvider
-from etherlyzer.presentation.reporting.model import Item, Section
+from etherlyzer.presentation.reporting.model import Item, ReportNode, Section
 
 
-def get_registry_entries():
+def get_registry_entries() -> Section:
     manager = RegistryProvider()
-    reg_sections = []
+    reg_sections: list[ReportNode] = []
 
     for registry in manager.get_all(require_cache=True):
         reg_sections.append(  # noqa: PERF401

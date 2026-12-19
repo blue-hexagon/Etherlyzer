@@ -12,7 +12,7 @@ from etherlyzer.core.interpretation.mac.format_attribution import inspect_format
 from etherlyzer.core.interpretation.mac.inspection import MacAssessment
 from etherlyzer.domain.entry.mac import MACAllocationEntry
 from etherlyzer.infrastructure.registry.registry_source import RegistrySource
-from etherlyzer.presentation.reporting.model import Item, Section
+from etherlyzer.presentation.reporting.model import Item, ReportNode, Section
 
 
 def build_associated_block_summary_section(
@@ -62,9 +62,7 @@ def build_associated_block_summary_section(
                 Item(key="Capacity", value=f"{iab_alloc.total_addresses:,}"),
             ],
         )
-    stats_for_each_registry: list[Item | Section] = [
-        s for s in [mal, mam, mas, iab] if s is not None
-    ]
+    stats_for_each_registry: list[ReportNode] = [s for s in [mal, mam, mas, iab] if s is not None]
     return Section(
         title="Associated Allocations",
         items=[
@@ -118,7 +116,7 @@ def build_ieee_registration_section(
     range_end = formatting.default_format(entry.assignment, "f")
     address = entry.organization_address
 
-    allocation_items: list[Item | Section] = [
+    allocation_items: list[ReportNode] = [
         Item(
             key="Registry",
             value=f"{entry.registry} [{reg.full_name}]",
@@ -191,7 +189,6 @@ def build_mac_autopsy(
 
     ig_bit = first_octet & 1
     ig_bit_addon = "Group / Multicast" if ig_bit else "Individual / Unicast"
-
 
     inspection = inspect_format(params.args.value)
 

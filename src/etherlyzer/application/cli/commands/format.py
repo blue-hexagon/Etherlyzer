@@ -3,11 +3,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from etherlyzer import normalize
 from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat
+from etherlyzer.core.interpretation.mac.normalization import filter_hex
 from etherlyzer.core.interpretation.mac.validation import (
     MACValidator,
     fix_typos_and_mark_invalid,
@@ -52,11 +52,12 @@ def run(args: argparse.Namespace) -> int:
         if args.fix_typos:
             marked_mac = mark_invalid(mac)
             running_mac = fix_typos_and_mark_invalid(mac)
-            if len(normalize(running_mac)) == 12 and "~" in marked_mac:
+            if len(filter_hex(running_mac)) == 12 and "~" in marked_mac:
                 is_complete = True
                 status = "OK (corrected)"
-        elif len(normalize(running_mac)) == 12:
-            is_complete = "OK"
+        elif len(filter_hex(running_mac)) == 12:
+            is_complete = True
+            status = "OK"
 
         _, valmask = MACValidator.validate(mac)
         running_mac = formatting.custom_format(

@@ -33,6 +33,7 @@ def run(args: argparse.Namespace) -> int:
     count = 0
 
     for result in matches:
+        addresses: tuple[str | None, ...]
         if isinstance(result, ExtractedMacPair):
             addresses = (result.src, result.dst)
             location = f"Packet {result.packet_number}"

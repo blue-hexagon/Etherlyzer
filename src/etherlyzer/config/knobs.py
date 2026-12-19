@@ -1,15 +1,22 @@
 import os
 import shutil
-from dataclasses import MISSING, dataclass, fields
+from _thread import RLock
+from collections.abc import Callable
+from dataclasses import MISSING, dataclass, field, fields
 from enum import Enum, StrEnum
 from importlib.resources import files
 from pathlib import Path
-from typing import get_type_hints
+from typing import Any, get_type_hints
 
 from dotenv import load_dotenv
 
 from etherlyzer.config.dirs import DEFAULT_CACHE_DIR
-from etherlyzer.core.interpretation.mac.constants import TypoTolerance
+from etherlyzer.core.interpretation.mac.constants import (
+    AffixTolerance,
+    SeparatorTolerance,
+    ToleranceMatrix,
+    TypoTolerance,
+)
 
 
 class MACCasing(StrEnum):
@@ -39,9 +46,28 @@ class EtherlyzerKnobs:
     mac_block_size: int = 4
     mac_case: MACCasing = MACCasing.UPPER
     typo_tolerance: TypoTolerance = TypoTolerance.STRICT
-    expand_csv_output:bool=False
+    affix_tolerance: AffixTolerance = AffixTolerance.SEMI_STRICT
+    separator_tolerance: SeparatorTolerance = SeparatorTolerance.STRICT
+    expand_csv_output: bool = False
     show_sync_messages: bool = False
-    debug_etherlyzer:bool=False
+    debug_etherlyzer: bool = False
+    tolerance_matrix: ToleranceMatrix = field(
+        init=False,
+        repr=False,
+        compare=False,
+        hash=False,
+    )
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "tolerance_matrix",
+            ToleranceMatrix(
+                typo_tolerance=self.typo_tolerance,
+                separator_tolerance=self.separator_tolerance,
+                affix_tolerance=self.affix_tolerance,
+            ),
+        )
 
 
 def try_find_project_env() -> Path | None:
@@ -92,68 +118,70 @@ def knobs_builder(cls: type[EtherlyzerKnobs]) -> EtherlyzerKnobs:
     values = {}
     type_hints = get_type_hints(cls)
 
-    for field in fields(cls):
-        env_name = field.name.upper()
+    for _field in fields(cls):
+        if _field.name.upper() == "TOLERANCE_MATRIX":
+            continue
+        env_name = _field.name.upper()
         value = os.getenv(env_name)
 
         # ------------------------------------------------------------------ Value is None
         if value is None:
-            if field.default is not MISSING:
-                values[field.name] = field.default
+            if _field.default is not MISSING:
+                values[_field.name] = _field.default
                 continue
-            if field.default_factory is not MISSING:
-                values[field.name] = field.default_factory()
+            if _field.default_factory is not MISSING:
+                values[_field.name] = _field.default_factory()
                 continue
 
             raise ValueError(f"Missing required environment variable {env_name}")
 
-        type_ = type_hints[field.name]
+        type_ = type_hints[_field.name]
         # Resolve symbolic interval values before integer conversion.
-        if field.name == "db_update_interval_hours":
+        if _field.name == "db_update_interval_hours":
             value = str(INTERVAL_ALIASES.get(value.strip().lower(), value))
 
         # ------------------------------------------------------------------ Value is Bool
         if type_ is bool:
             normalized_value = value.strip().lower()
             if normalized_value in {"1", "true", "yes", "on"}:
-                values[field.name] = True
+                values[_field.name] = True
             elif normalized_value in {"0", "false", "no", "off"}:
-                values[field.name] = False
+                values[_field.name] = False
 
             else:
                 raise ValueError(f"Invalid Boolean value for {env_name}: {value!r}")
 
         # ------------------------------------------------------------------ Value is Integer
         elif type_ is int:
-            values[field.name] = int(value)
+            values[_field.name] = int(value)
 
         # ------------------------------------------------------------------ Value is Float
         elif type_ is float:
-            values[field.name] = float(value)
+            values[_field.name] = float(value)
 
         # ------------------------------------------------------------------ Value is String
         elif type_ is str:
             if env_name == "DB_UPDATE_INTERVAL_HOURS":
                 if value.lower() == "daily":
-                    values[field.name] = 24
+                    values[_field.name] = 24
                 elif value.lower() == "weekly":
-                    values[field.name] = 7 * 24
+                    values[_field.name] = 7 * 24
                 elif value.lower() == "monthly":
-                    values[field.name] = 30 * 24
+                    values[_field.name] = 30 * 24
                 elif value.lower() == "quarterly":
-                    values[field.name] = 30 * 24 * 3
+                    values[_field.name] = 30 * 24 * 3
                 elif value.lower() == "yearly":
-                    values[field.name] = 365 * 24
+                    values[_field.name] = 365 * 24
             else:
-                values[field.name] = value
+                values[_field.name] = value
 
         # ------------------------------------------------------------------ Value is Path
         elif type_ is Path:
-            values[field.name] = Path(value)
+            values[_field.name] = Path(value)
 
         # ------------------------------------------------------------------ Value is Enum
         elif isinstance(type_, type) and issubclass(type_, Enum):
-            values[field.name] = type_[value.strip().upper()]
+            values[_field.name] = type_[value.strip().upper()]
 
         else:
             raise TypeError(f"Unsupported config type: {type_}")
@@ -168,4 +196,68 @@ def load_knobs() -> EtherlyzerKnobs:
     return knobs
 
 
-etherlyzer_knobs = load_knobs()
+class KnobsProxy:
+    """Lazy, replaceable access to EtherLyzer's configuration."""
+
+    __slots__ = ("_instance", "_loader", "_lock")
+
+    def __init__(
+        self,
+        loader: Callable[[], EtherlyzerKnobs],
+    ) -> None:
+        self._instance: EtherlyzerKnobs | None = None
+        self._loader = loader
+        self._lock = RLock()
+
+    @property
+    def current(self) -> EtherlyzerKnobs | None:
+        with self._lock:
+            if self._instance is None:
+                knobs = self._loader()
+                _validate_knobs(knobs)
+                self._instance = knobs
+
+            return self._instance
+
+    def configure(self, knobs: EtherlyzerKnobs) -> None:
+        _validate_knobs(knobs)
+
+        with self._lock:
+            self._instance = knobs
+
+    def set_loader(
+        self,
+        loader: Callable[[], EtherlyzerKnobs],
+    ) -> None:
+        with self._lock:
+            self._loader = loader
+            self._instance = None
+
+    def reset(self) -> None:
+        with self._lock:
+            self._loader = load_knobs
+            self._instance = None
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.current, name)
+
+
+def configure(knobs: EtherlyzerKnobs) -> None:
+    etherlyzer_knobs.configure(knobs)
+
+
+def configure_loader(
+    loader: Callable[[], EtherlyzerKnobs],
+) -> None:
+    etherlyzer_knobs.set_loader(loader)
+
+
+def get_knobs() -> EtherlyzerKnobs | None:
+    return etherlyzer_knobs.current
+
+
+def reset_configuration() -> None:
+    etherlyzer_knobs.reset()
+
+
+etherlyzer_knobs = KnobsProxy(load_knobs)

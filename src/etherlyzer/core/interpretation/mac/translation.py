@@ -104,7 +104,7 @@ def to_decimal_octets(
         strict: Require a complete 48-bit address. Defaults to True.
 
     Returns:
-        Space-separated decimal octet values in the range 0–255.
+        Space-separated decimal octet values in the range 0-255.
 
     Examples:
         >>> to_decimal_octets("001122334455")
@@ -225,6 +225,7 @@ def to_bytes(normalized: str, *, strict: bool = True) -> str:
         '00 11 22 33 44 55'
     """
     return _raw(normalized, strict=strict).hex(" ").upper()
+
 
 def to_latin1(normalized: str, *, strict: bool = True) -> str:
     """Decode address bytes using Latin-1.

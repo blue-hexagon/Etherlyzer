@@ -1,6 +1,6 @@
 from etherlyzer.bootstrap import EtherlyzerContext
 from etherlyzer.domain.entry.ethertype import EtherTypeEntry
-from etherlyzer.presentation.reporting.model import Item, Section
+from etherlyzer.presentation.reporting.model import Item, ReportNode, Section
 
 
 def build_ethertype_analysis(entry: str, eth_ctx: EtherlyzerContext) -> Section:
@@ -15,7 +15,7 @@ def build_ethertype_analysis(entry: str, eth_ctx: EtherlyzerContext) -> Section:
     if not isinstance(lookup, EtherTypeEntry) and lookup is not None:
         raise TypeError("Wrong ethertype entry")
 
-    items: list[Section | Item] = [
+    items: list[ReportNode] = [
         Section(
             title="Input",
             items=[

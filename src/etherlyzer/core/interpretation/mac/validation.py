@@ -1,13 +1,11 @@
 from enum import StrEnum
 from string import punctuation
-from time import sleep
 
 from etherlyzer.config.knobs import etherlyzer_knobs
 from etherlyzer.core.interpretation.mac.constants import (
     HEX_DIGITS,
     LENIENT_TYPOS,
     RELAXED_TYPOS,
-    VALID_SEPARATORS,
     TypoTolerance,
 )
 
@@ -40,9 +38,8 @@ def fix_typos_and_mark_invalid(
             mac = mac.replace(ch, "*")
     return mac
 
-def mark_invalid(
-    mac: str, typo_tolerance: TypoTolerance = etherlyzer_knobs.typo_tolerance
-) -> str:
+
+def mark_invalid(mac: str, typo_tolerance: TypoTolerance = etherlyzer_knobs.typo_tolerance) -> str:
     """
     Correct typos according to global config settings
     and otherwise marks a typo invalid with the char '*'
@@ -75,7 +72,10 @@ class MACValidator:
                     normalized_mac += ch.lower()
                     validation_mask += MacMaskLetter.EXCESS_HEX
                 valid_letter_count += 1
-            elif ch in VALID_SEPARATORS or ch in punctuation:
+            elif (
+                ch in etherlyzer_knobs.tolerance_matrix.separator_tolerance.value
+                or ch in punctuation
+            ):
                 pass
             elif ch in RELAXED_TYPOS:
                 if valid_norm_mac_check():

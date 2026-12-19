@@ -4,7 +4,6 @@ from typing import ClassVar
 import requests
 from requests import RequestException
 
-
 from etherlyzer.config.knobs import etherlyzer_knobs
 from etherlyzer.infrastructure.registry.cache import RegistryCache
 

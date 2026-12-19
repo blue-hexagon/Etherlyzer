@@ -6,6 +6,7 @@ from etherlyzer.core.interpretation.mac.classifier import (
     SLAPQuadrant,
     get_mac_structure,
 )
+from etherlyzer.exceptions import NormalizationError
 
 
 @pytest.mark.parametrize(
@@ -70,7 +71,7 @@ def test_mac_classification_slap_quadrant(value: str, slap_quadrant: SLAPQuadran
     ],
 )
 def test_mac_classification_slap_quadrant_fails(value: str) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(NormalizationError):
         get_mac_structure(value)
 
 

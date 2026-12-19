@@ -1,10 +1,11 @@
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
-from typing import Literal
+from typing import Literal, Self
 
 from etherlyzer.config.knobs import etherlyzer_knobs
-from etherlyzer.core.interpretation.mac.normalization import normalize
+from etherlyzer.core.interpretation.mac.normalization import filter_hex
 
 
 @dataclass(slots=True, frozen=True)
@@ -13,7 +14,7 @@ class MacFormatRule:
     mac_case: Literal["upper", "lower"] = "lower"
     separator: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if len(self.separator) > 1:
             raise ValueError("Mac separator can only be 1ch")
 
@@ -125,7 +126,7 @@ class RecognizedMacFormat(Enum):
         return str(key).upper().replace("-", "_")
 
     @classmethod
-    def get_options(cls) -> dict[str, MacFormatRule]:
+    def get_options(cls) -> Mapping[str, Self]:
         return cls.__members__
 
 
@@ -164,8 +165,8 @@ def default_format(
         resulting address represents a valid EUI-48 assignment.
     """
     if stuff_char:
-        mac = (normalize(mac) + 12 * stuff_char)[:12]
-    mac = normalize(mac)
+        mac = (filter_hex(mac) + 12 * stuff_char)[:12]
+    mac = filter_hex(mac)
     mac = etherlyzer_knobs.mac_separator.join(
         mac[i : i + etherlyzer_knobs.mac_block_size]
         for i in range(0, len(mac), etherlyzer_knobs.mac_block_size)
@@ -177,7 +178,7 @@ def default_format(
 def custom_format(
     mac: str,
     block_size: int,
-    separator: Literal[".", ":", "-"],
+    separator: str,
     case: Literal["upper", "lower"],
     skip_normalization: bool = False,
 ) -> str:
@@ -214,7 +215,7 @@ def custom_format(
         ... )
         '00:11:22:33:44:55'
     """
-    mac = normalize(mac)
+    mac = filter_hex(mac)
     if separator != "":
         mac = separator.join(mac[i : i + block_size] for i in range(0, len(mac), block_size))
     if case == "upper":
