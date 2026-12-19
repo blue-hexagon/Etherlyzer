@@ -1,5 +1,3 @@
-
-
 def test_extract_file_works(run_cli, assert_output, tmp_path):
     expected = "00:00:0c:00:00:01"
     source = tmp_path / "capture.txt"

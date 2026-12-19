@@ -6,10 +6,10 @@ from etherlyzer import __version__
 from etherlyzer.application.cli.commands import (
     extract,
     format,
+    identify,
     registries,
     synchronize,
     translate,
-    identify,
 )
 from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.inspect import registration

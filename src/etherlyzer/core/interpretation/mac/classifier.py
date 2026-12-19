@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from etherlyzer.core.interpretation.mac.normalization import normalize
+from etherlyzer.core.interpretation.mac.normalization import filter_hex
+from etherlyzer.exceptions import NormalizationError
 
 
 class Administration(StrEnum):
@@ -48,10 +49,12 @@ class MacStructure:
 
 
 def get_mac_structure(mac: str) -> MacStructure:
-    normalized = normalize(mac)
+    normalized = filter_hex(mac)
 
     if not normalized or len(normalized) > 12 or len(normalized) < 6:
-        raise ValueError("Expected a full or partial MAC address of 6-12 hexadecimal digits")
+        raise NormalizationError(
+            "Expected a full or partial MAC address of 6-12 hexadecimal digits"
+        )
 
     normalized_padded = normalized.ljust(12, "0")
     mac_int = int(normalized_padded, 16)

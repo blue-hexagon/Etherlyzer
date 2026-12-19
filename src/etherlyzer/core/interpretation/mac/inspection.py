@@ -474,15 +474,15 @@ def fixed_address_lookup(
     # boundary, so no narrower classification is overlooked.
     boundaries = {start, end + 1}
 
-    for lower, upper, _ in matches:
-        boundaries.add(max(start, lower))
-        boundaries.add(min(end, upper) + 1)
+    for match_lower, match_upper, _ in matches:
+        boundaries.add(max(start, match_lower))
+        boundaries.add(min(end, match_upper) + 1)
 
-    boundaries = sorted(boundaries)
+    sorted_boundaries = sorted(boundaries)
 
     resolved: MacIdentityResult | None = None
 
-    for point in boundaries[:-1]:
+    for point in sorted_boundaries[:-1]:
         # Prefer the narrowest matching registry entry.
         match = min(
             (entry for entry in matches if entry[0] <= point <= entry[1]),

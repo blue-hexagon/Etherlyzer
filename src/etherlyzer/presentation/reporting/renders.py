@@ -22,7 +22,9 @@ def get_render_choices() -> list[str]:
     return list(RENDERERS)
 
 
-def get_renderer(kind: Literal["text", "json", "csv","raw"] = "text", **kwargs) -> ReportRenderer:
+def get_renderer(
+    kind: Literal["text", "json", "csv", "raw"] = "text", **kwargs: dict[str, str]
+) -> ReportRenderer:
     """Create a renderer for the specified report output format.
 
     Args:

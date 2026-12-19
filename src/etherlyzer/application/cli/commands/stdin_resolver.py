@@ -1,14 +1,15 @@
 import argparse
 import sys
+from pathlib import Path
 
 from etherlyzer.application.cli.multiline_stdin import read_multiline
-from etherlyzer.presentation import get_renderer, Report
+from etherlyzer.presentation import Report, get_renderer
+from etherlyzer.presentation.reporting.model import ReportRenderer
 from etherlyzer.presentation.reporting.renderers.raw import RawRenderer
-from etherlyzer.presentation.reporting.renderers.text import TextRenderer
 
 
 def resolve_input(args: argparse.Namespace, linetype: str = "MAC addresses") -> list[str]:
-    #bulk
+    # bulk
     if args.bulk:
         return read_multiline(
             linetype=linetype,
@@ -16,7 +17,8 @@ def resolve_input(args: argparse.Namespace, linetype: str = "MAC addresses") -> 
         )
     # file
     if args.file is not None:
-        return args.file.read_text(encoding="utf-8").splitlines()
+        path: Path = args.file
+        return path.read_text(encoding="utf-8").splitlines()
     # ?
     if args.mac is not None:
         return [args.mac]
@@ -66,7 +68,7 @@ def do_render(
     )
     """
     output_format = args.out_format
-
+    renderer: ReportRenderer
     if output_format is None:
         output_format = "text" if sys.stdout.isatty() else "raw"
 

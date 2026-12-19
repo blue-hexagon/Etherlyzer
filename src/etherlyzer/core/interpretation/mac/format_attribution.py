@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from etherlyzer.core.interpretation.mac.constants import HEX_DIGITS
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat, custom_format
-from etherlyzer.core.interpretation.mac.normalization import normalize
+from etherlyzer.core.interpretation.mac.normalization import filter_hex
 
 
 class AttributionStrength(StrEnum):
@@ -121,7 +121,7 @@ def _get_attributions(mac: str) -> tuple[MacFormatAttribution, ...]:
 def inspect_format(mac: str) -> MacFormatInspection:
     """Inspect a MAC address's formatting and possible origins."""
 
-    if len(normalize(mac)) != 12:
+    if len(filter_hex(mac)) != 12:
         return MacFormatInspection(
             original=mac,
             recognized_formats=(),

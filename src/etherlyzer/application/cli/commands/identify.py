@@ -1,16 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from textwrap import dedent
 
 from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
-from etherlyzer.application.cli.commands.stdin_resolver import resolve_input, do_render
-from etherlyzer.application.cli.multiline_stdin import read_multiline
-from etherlyzer.application.services.mac import build_mac_registration
+from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
 from etherlyzer.bootstrap import EtherlyzerContext, initialize_etherlyzer
 from etherlyzer.core.interpretation.mac.classifier import get_mac_structure
 from etherlyzer.core.interpretation.mac.inspection import (
@@ -19,10 +16,10 @@ from etherlyzer.core.interpretation.mac.inspection import (
     MacResolution,
     inspect,
 )
-from etherlyzer.core.interpretation.mac.normalization import normalize
+from etherlyzer.core.interpretation.mac.normalization import filter_hex
 from etherlyzer.domain.entry.mac import MACAllocationEntry
 from etherlyzer.presentation.reporting.model import Item, Report, Section, Table
-from etherlyzer.presentation.reporting.renders import get_render_choices, get_renderer
+from etherlyzer.presentation.reporting.renders import get_render_choices
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +42,7 @@ def identify_bulk_lookups(
     for line_number, mac in enumerate(values, start=1):
         mac = mac.strip()
         reason = inspect(get_mac_structure(mac), context)
-        normalized = normalize(mac)
+        normalized = filter_hex(mac)
         entry = context.indexes.mac.lookup_inclusive_cid_and_group_allocation(mac)
         if entry is None:
             entry = context.indexes.identifier.lookup_with_ig_bit_cleared(normalized[:6])
@@ -151,16 +148,6 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     input_group = parser.add_argument_group(
         "Input Sources",
         "Select how MAC addresses are supplied to the command.",
-    )
-
-    format_group = parser.add_argument_group(
-        "Formatting",
-        "Control the structure and representation of MAC addresses.",
-    )
-
-    correction_group = parser.add_argument_group(
-        "Correction and Filtering",
-        "Control how malformed and incomplete addresses are handled.",
     )
 
     output_group = parser.add_argument_group(

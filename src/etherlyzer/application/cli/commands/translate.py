@@ -7,10 +7,10 @@ from pathlib import Path
 
 from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import resolve_input
-from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import translation
-from etherlyzer.core.interpretation.mac.normalization import normalize_strict
+from etherlyzer.core.interpretation.mac.normalization import MACFilterNormalizer
 from etherlyzer.core.interpretation.mac.translation import get_arrlen_chwidth
+from etherlyzer.exceptions import NormalizationError
 
 
 class Status(StrEnum):
@@ -32,11 +32,13 @@ REPRESENTATIONS = (
     "all",
 )
 
+mac_filter_normalizer = MACFilterNormalizer(require_full_address=True)
+
 
 def translate_to_all_representations(mac: str) -> tuple[dict[str, str], Status]:
     try:
-        normalized = normalize_strict(mac).upper()
-    except ValueError:
+        normalized = mac_filter_normalizer(mac).upper()
+    except NormalizationError:
         return {}, Status.INVALID
 
     return (

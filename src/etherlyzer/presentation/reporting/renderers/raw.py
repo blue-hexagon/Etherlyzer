@@ -58,8 +58,7 @@ class RawRenderer:
         for row in table.rows:
             output.write(
                 self.separator.join(
-                    str(row[idx]) if row[idx] is not None else ""
-                    for idx in indices
+                    str(row[idx]) if row[idx] is not None else "" for idx in indices
                 )
                 + "\n"
             )
