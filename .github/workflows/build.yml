@@ -48,12 +48,13 @@ jobs:
       - name: Verify installed CLI
         run: |
           .package-test/bin/etherlyzer --help
-          .package-test/bin/etherlyzer whois --help
-          .package-test/bin/etherlyzer validate --help
-          .package-test/bin/etherlyzer inspect --help
+          .package-test/bin/etherlyzer identify --help
           .package-test/bin/etherlyzer format --help
+          .package-test/bin/etherlyzer inspect --help
           .package-test/bin/etherlyzer registries --help
           .package-test/bin/etherlyzer sync --help
+          .package-test/bin/etherlyzer extract --help
+          .package-test/bin/etherlyzer translate --help
 
       - name: Verify source distribution installation
         run: |
