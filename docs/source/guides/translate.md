@@ -3,7 +3,7 @@
 The `translate` command interprets MAC addresses as numerical,
 binary, and byte-oriented representations.
 
-Unlike [`format`](formatting.md), which changes the textual
+Unlike [`format`](format.md), which changes the textual
 notation of an address, translation exposes different
 interpretations of its underlying 48-bit value.
 

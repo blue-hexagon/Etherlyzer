@@ -4,7 +4,7 @@ The `inspect` command examines Ethernet identifiers,
 addressing properties, IEEE registry assignments, and
 associated organizational allocations.
 
-Unlike [`identify`](identification.md), which focuses on
+Unlike [`identify`](identify.md), which focuses on
 registration lookups, inspection provides structural
 classification, numerical representations, and detailed
 allocation analysis.

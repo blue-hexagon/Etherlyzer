@@ -163,7 +163,7 @@ allocation metadata rather than definitive device identification.
 
 For detailed address classification, allocation ranges,
 and associated organizational blocks, use
-[`inspect`](inspection.md):
+[`inspect`](inspect.md):
 
 ```shell
 etherlyzer inspect mac 00:20:AF:1B:07:FA -a
