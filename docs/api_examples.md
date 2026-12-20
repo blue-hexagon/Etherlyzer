@@ -12,7 +12,7 @@ from etherlyzer import (
     inspect_ethertype,
     inspect_mac,
     lookup_mac,
-    normalize,
+    filter_hex,
     normalize_strict,
     translation,
 )
@@ -35,7 +35,7 @@ def build_mac_registration(mac: str) -> Section:
 
 
 def build_mac_translation(mac: str) -> Section:
-    normalized = normalize(mac)
+    normalized = filter_hex(mac)
     return Section(
         title="Translation",
         items=[
@@ -46,7 +46,7 @@ def build_mac_translation(mac: str) -> Section:
 
 
 def build_mac_formats(mac: str) -> Section:
-    normalized = normalize(mac)
+    normalized = filter_hex(mac)
     return Section(
         title="Formats",
         items=[
@@ -152,7 +152,7 @@ def translate_bulk(file_path: Path) -> None:
                 continue
 
             reversed_hex = translation.to_bit_reversed(mac)
-            reversed_mac = normalize(reversed_hex)
+            reversed_mac = filter_hex(reversed_hex)
 
             print(f"MAC Address       : {formatting.canonical_format(mac)}")
             print(
@@ -171,7 +171,7 @@ def translate_bulk(file_path: Path) -> None:
             print(f"Bit-Reversed Bin  : {translation.to_binary(reversed_mac)}")
             print()
             print(
-                f"Reversible        : {normalize(translation.to_bit_reversed(reversed_mac)) == mac}"
+                f"Reversible        : {filter_hex(translation.to_bit_reversed(reversed_mac)) == mac}"
             )
             print("-" * 90)
 

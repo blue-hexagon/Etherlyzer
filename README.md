@@ -113,6 +113,7 @@ not reveal its encapsulated protocol: that requires the additional five bytes fr
 | **IEEE lookup**          | MA-L, MA-M, MA-S, legacy IAB, and CID information; organization metadata and associated allocation data                                                      |
 | **EtherType inspection** | 16-bit field classification, registered protocol information, unknown EtherTypes, and OUI Extended EtherType recognition                                     |
 | **Address intelligence** | Supported fixed and ranged protocol-defined MAC identities, including IPv4/IPv6 multicast and IEEE link-local group addresses                                |
+| **Normalization**        | Using three configurable dimensions: TypoTolerance, SepratorTolerance and AffixTolerance                                                                     |
 | **Formatting**           | Canonical, Cisco, default, and configurable grouping, separators, and case                                                                                   |
 | **Translation**          | Binary, decimal, hexadecimal, octet-oriented, and per-octet bit-reversed representations                                                                     |
 | **Extraction**           | MAC extraction from supported files and Ethernet packet captures, including PCAP/PCAPNG                                                                      |
@@ -130,9 +131,8 @@ from etherlyzer import (
     inspect_ethertype,
     inspect_mac,
     lookup_mac,
-    normalize,
-    normalize_strict,
     translation,
+    MACNormalizer
 )
 from etherlyzer.presentation import Item, Report, Section, get_renderer
 ```
@@ -199,9 +199,10 @@ Some familiar EtherTypes include `0x0800` (IPv4), `0x0806` (ARP), `0x86DD` (IPv6
 ### Normalize, format, and translate
 
 ```python
-from etherlyzer import formatting, normalize_strict, translation
+from etherlyzer import formatting, MACNormalizer, translation
 
-mac = normalize_strict("b81e.a433.703f")
+normalizer = MACNormalizer()
+mac = normalizer.normalize("b81e.a433.703f",require_full_address=True)
 
 print(formatting.canonical_format(mac))
 print(formatting.custom_format(mac, block_size=4, separator=".", case="lower"))
@@ -211,9 +212,7 @@ print(translation.to_hex_bytes(mac))
 print(translation.to_bit_reversed(mac))
 ```
 
-`normalize_strict()` requires a complete 48-bit hexadecimal address, allowing supported separators. The lenient
-`normalize()` is available for deliberate input cleanup. Bit reversal operates **within each octet**, not across the
-entire 48-bit address.
+`MACNormalizer` can be provided a `ToleranceMatrix` that consists of three dimensions: `TypoTolerance`, `SeparatorTolerance` and `AffixTolerance` see [concepts/normalization](https://etherlyzer.docs.manjana.dev/concepts/normalization.html) for details.
 
 ### Extract unique addresses from a capture
 
@@ -272,7 +271,7 @@ for mac in sorted(macs):
 report = Report(sections=sections)
 
 print(report.render(get_renderer("text")))
-Path("report.json").write_text(
+Path("x_my_local/report.json").write_text(
     report.render(get_renderer("json")),
     encoding="utf-8",
 )
@@ -335,7 +334,7 @@ etherlyzer identify -f addrs.txt -p
 
 ```console
 # Inspect MAC address structure and identity
-etherlyzer inspect mac 333300000001
+etherlyzer inspect mac 0AAB.8C01.cabf
 
 MAC Address Autopsy
   Input

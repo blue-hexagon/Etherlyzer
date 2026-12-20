@@ -2,10 +2,7 @@
 
 EtherLyzer can validate and normalize MAC-address input and produce character-level diagnostics for malformed values.
 
-Validation and formatting are intentionally separate operations:
-
-- `validate` interprets input and reports problems without typo correction.
-- `format --fix-typos` may correct supported typo-like substitutions.
+Validation and formatting both reside under the formatting module.
 
 ## Validation masks
 
@@ -27,13 +24,6 @@ Lowercase substitution flags indicate a substitution candidate in a valid positi
 Uppercase substitution flags indicate a substitution candidate in an overflow position (except M and I).
 
 ## Examples
-
-```text
-001a2b3c4d5     => vvvvvvvvvvvM
-001a2b3c4d5e6   => vvvvvvvvvvvvV
-0x1a2b3c4d5O    => vIvvvvvvvvvrM
-001a2b3c4d5I    => vvvvvvvvvvvl
-```
 
 ### Missing digit
 

@@ -6,6 +6,4 @@ This section covers installation and the basic EtherLyzer workflows.
 :maxdepth: 0
 
 installation
-quickstart
-workflows
 ```
