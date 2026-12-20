@@ -147,7 +147,7 @@ defined in the selected configuration file.
 
 Given the following `etherlyzer.env`:
 
-```dotenv
+```text
 MAC_SEPARATOR=:
 MAC_BLOCK_SIZE=2
 MAC_CASE=lower
@@ -218,7 +218,7 @@ calendar-aware calculations.
 
 ## Example Configuration
 
-```dotenv
+```text
 # Registry synchronization
 DB_UPDATE_INTERVAL_HOURS=fortnightly
 SHOW_SYNC_MESSAGES=true
