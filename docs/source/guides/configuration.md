@@ -1,144 +1,240 @@
 # Configuration
 
-## Configuration precedence
+EtherLyzer supports configuration through environment
+variables, configuration files, and programmatic initialization.
 
-Configuration is resolved in the following order (for both CLI and library usage):
+Configuration is initialized lazily on first access and retained
+for subsequent operations.
 
-1. Environment variables
-2. Platform-specific Userdir `etherlyzer.env`
-3. EtherLyzer defaults
+## Configuration Precedence
 
-Higher-priority values override lower-priority values.
+Unless explicitly configured through the Python API, settings
+are resolved in the following order:
 
-### Detailed Explanation
+1. Process environment variables.
+2. Values from the selected `etherlyzer.env` file.
+3. Built-in `EtherlyzerKnobs` defaults.
 
-EtherLyzer supports configuration through environment variables and an optional `etherlyzer.env` file.
+Higher-priority values take precedence over lower-priority values.
 
-Configuration values are resolved in the following order, from highest to lowest priority:
+Programmatic configuration takes precedence over all environment-based
+configuration by replacing the active configuration instance.
 
-1. **Process environment variables** — Variables already defined in the process environment take precedence.
-2. **`etherlyzer.env`** — Values from the selected configuration file are loaded only when the corresponding environment
-   variables are not already defined.
-3. **Built-in defaults** — Values defined by `EtherlyzerKnobs` are used when no environment value is available or if a
-   setting wasn't defined in the `.env` file.
+```{mermaid}
+flowchart TD
+    A{Programmatic configuration?}
+    A -->|No| B["Automatic configuration"]
+    A -->|Yes| C["User-supplied configuration"]
 
-#### Configuration file discovery
+    B --> D["Configuration precedence
+    1. Environment variables
+    2. etherlyzer.env
+    3. Built-in defaults"]
 
-EtherLyzer searches for `etherlyzer.env` starting from the current working directory and continuing upward through its
+    D --> E[Active configuration]
+    C --> E
+```
+
+## Programmatic Configuration
+
+When using EtherLyzer as a Python library, supply an explicit
+configuration instance using `configure()`:
+
+```python
+from etherlyzer.config import (
+    EtherlyzerKnobs,
+    MACCasing,
+    configure,
+)
+
+configure(
+    EtherlyzerKnobs(
+        mac_separator=".",
+        mac_block_size=4,
+        mac_case=MACCasing.UPPER,
+        show_sync_messages=False,
+    )
+)
+```
+
+Subsequent configuration-dependent operations use the supplied
+settings without requiring modules to be reloaded.
+
+If configuration is supplied before the first configuration
+access, environment-based configuration loading is bypassed.
+
+:::{note}
+Programmatic configuration replaces the entire active configuration.
+Unspecified fields receive their built-in dataclass defaults rather
+than inheriting values from the previous configuration.
+:::
+
+### Partial Configuration Overrides
+
+Use `dataclasses.replace()` to modify selected settings while
+preserving the remaining active configuration:
+
+```python
+from dataclasses import replace
+
+from etherlyzer.config import (
+    etherlyzer_knobs,
+    configure,
+)
+
+configure(
+    replace(
+        etherlyzer_knobs.current,
+        mac_separator=":",
+        mac_block_size=2,
+    )
+)
+```
+
+### Inspect the Active Configuration
+
+The current configuration instance is accessible through
+`etherlyzer_knobs.current`:
+
+```python
+from etherlyzer.config import etherlyzer_knobs
+
+print(etherlyzer_knobs.current)
+print(etherlyzer_knobs.mac_separator)
+```
+
+Configuration instances are immutable. Use `configure()` to
+replace the active instance.
+
+## Configuration File Discovery
+
+EtherLyzer searches for `etherlyzer.env` starting from the
+current working directory and continuing upward through its
 parent directories.
 
 The first matching file is selected.
 
 If no file is found, EtherLyzer uses:
 
-`DEFAULT_CACHE_DIR / "etherlyzer.env"`
+```python
+DEFAULT_CACHE_DIR / "etherlyzer.env"
+```
 
-Which is `Platformsdir` ->
-`user_cache_dir(appname="etherlyzer", appauthor="Manjana", version="1.0", ensure_exists=True)`
+The cache directory is resolved using `platformdirs`:
 
-If this fallback file does not exist, it is created from the packaged configuration template.
+```python
+user_cache_dir(
+    appname="etherlyzer",
+    appauthor="Manjana",
+    version="1.0",
+    ensure_exists=True,
+)
+```
 
-Only **one configuration file** is loaded. Configuration files are not merged.
+If the fallback configuration file does not exist, it is
+created from the packaged configuration template.
 
-#### Example
+:::{important}
+Only one configuration file is selected.
+Project-specific and platform-specific configuration files
+are not merged.
+:::
 
-Consider the following `etherlyzer.env`:
+## Environment Variables
 
-```text
+Process environment variables take precedence over values
+defined in the selected configuration file.
+
+Given the following `etherlyzer.env`:
+
+```dotenv
 MAC_SEPARATOR=:
 MAC_BLOCK_SIZE=2
 MAC_CASE=lower
 ```
 
-If the process environment also defines:
+If the process environment also defines `MAC_SEPARATOR=-`,
+the effective configuration becomes:
 
-```bash
-MAC_SEPARATOR=-
-```
+| Setting | Effective value | Source |
+|---|---|---|
+| `MAC_SEPARATOR` | `-` | Process environment |
+| `MAC_BLOCK_SIZE` | `2` | Configuration file |
+| `MAC_CASE` | `lower` | Configuration file |
+| `FIELD_SEPARATOR` | `;` | Built-in default |
 
-The effective configuration becomes:
+### Value Interpretation
 
-| Setting           | Effective value | Source              |
-|-------------------|-----------------|---------------------|
-| `MAC_SEPARATOR`   | `-`             | Process environment |
-| `MAC_BLOCK_SIZE`  | `2`             | Configuration file  |
-| `MAC_CASE`        | `lower`         | Configuration file  |
-| `FIELD_SEPARATOR` | `;`             | Built-in default    |
+- Variable names correspond to uppercase dataclass field names.
+- Empty strings are explicitly configured values, not missing values.
+- Boolean values accept `true`, `false`, `yes`, `no`, `on`,
+  `off`, `1`, and `0`, case-insensitively.
+- Enum values are resolved using case-insensitive member names.
+- Invalid configuration values raise an exception during loading.
 
-### Additional behavior
+Editing a configuration file does not automatically update
+an already initialized configuration instance.
 
-- Environment variable names correspond to the uppercase dataclass field names.
-- Empty strings are treated as explicitly configured values, not as missing variables.
-- Boolean values accept `true`, `false`, `yes`, `no`, `on`, `off`, `1`, and `0` (case-insensitive).
-- Enum values are resolved using their case-insensitive member names.
-- `DB_UPDATE_INTERVAL_HOURS` accepts positive integer values or predefined aliases such as `hourly`, `daily`, `weekly`,
-  `monthly`, and `yearly`.
-- Invalid configuration values raise an exception during configuration loading.
+Restart the application to reliably reload environment-based
+configuration.
 
-**Configuration is initialized at import time.** Editing the environment file does not automatically update an existing
-`etherlyzer_knobs` instance. Restart the application to load the updated configuration reliably.
+## Configuration Options
 
----
+| Variable | Built-in default | Description |
+|---|---|---|
+| `DB_UPDATE_INTERVAL_HOURS` | `168` | Maximum age of local IEEE registry data before synchronization |
+| `FIELD_SEPARATOR` | `;` | Field delimiter; exactly one character |
+| `MAC_SEPARATOR` | `.` | MAC separator: `:`, `-`, `.`, or an empty string |
+| `MAC_BLOCK_SIZE` | `4` | Hexadecimal digits per block: `2`, `4`, or `12` |
+| `MAC_CASE` | `upper` | Hexadecimal casing: `upper` or `lower` |
+| `TYPO_TOLERANCE` | `strict` | Normalization tolerance: `strict`, `relaxed`, or `lenient` |
+| `EXPAND_CSV_OUTPUT` | `false` | Enable expanded CSV output |
+| `SHOW_SYNC_MESSAGES` | `false` | Display registry synchronization messages |
+| `DEBUG_ETHERLYZER` | `false` | Enable EtherLyzer debugging |
 
-## Configuration options
+These defaults represent the values defined by
+`EtherlyzerKnobs`. Values supplied by the packaged
+configuration template may differ.
 
-EtherLyzer supports the following environment variables:
+### Synchronization Intervals
 
-| Variable                   | Default          | Description                                                                                                                              |
-|----------------------------|------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| `DB_UPDATE_INTERVAL_HOURS` | `168` (`weekly`) | Maximum age of the local IEEE registry data before synchronization, in hours. Accepts a positive integer or a predefined interval alias. |
-| `FIELD_SEPARATOR`          | `;`              | Field delimiter used for CSV export and CLI output. Must be exactly one character.                                                       |
-| `MAC_SEPARATOR`            | `.`              | Separator used when formatting MAC addresses. Supported values: `:`, `-`, `.`, or an empty string.                                       |
-| `MAC_BLOCK_SIZE`           | `4`              | Number of hexadecimal characters per MAC-address block. Supported values: `2`, `4`, or `12`.                                             |
-| `MAC_CASE`                 | `upper`          | Output casing for hexadecimal characters. Supported values: `upper`, `lower`.                                                            |
-| `TYPO_TOLERANCE`           | `strict`         | Controls input normalization tolerance. Supported values: `strict`, `relaxed`, `lenient`.                                                |
-| `SHOW_SYNC_MESSAGES`       | `false`          | Controls whether database synchronization messages are displayed.                                                                        |
+`DB_UPDATE_INTERVAL_HOURS` accepts a positive integer or
+one of the following symbolic interval aliases:
 
-### Synchronization interval aliases
+| Alias | Hours |
+|---|---:|
+| `hourly` | 1 |
+| `daily` | 24 |
+| `twice-weekly` | 84 |
+| `weekly` | 168 |
+| `fortnightly` | 336 |
+| `twice-monthly` | 360 |
+| `monthly` | 720 |
+| `quarterly` | 2160 |
+| `yearly` | 8760 |
 
-The `DB_UPDATE_INTERVAL_HOURS` setting accepts the following symbolic values:
+Intervals represent fixed durations rather than
+calendar-aware calculations.
 
-| Alias           | Hours |
-|-----------------|------:|
-| `hourly`        |     1 |
-| `daily`         |    24 |
-| `twice-weekly`  |    84 |
-| `weekly`        |   168 |
-| `fortnightly`   |   336 |
-| `twice-monthly` |   360 |
-| `monthly`       |   720 |
-| `quarterly`     |  2160 |
-| `yearly`        |  8760 |
+## Example Configuration
 
-Intervals such as `monthly` and `yearly` use fixed durations rather than calendar-aware calculations.
-
-### Example configuration
-
-```bash
-# Maximum age of the local IEEE database before synchronization, in hours
-# Alternatively, the following may be specified:
-# hourly, daily, twice-weekly, weekly, fortnightly, twice-monthly, monthly, quarterly, yearly
+```dotenv
+# Registry synchronization
 DB_UPDATE_INTERVAL_HOURS=fortnightly
-
-# Field delimiter used for CSV export and CLI output
-FIELD_SEPARATOR=";"
-
-# MAC address formatting
-# Allowed separators: :, -, ., or an empty value
-MAC_SEPARATOR=:
-
-# Number of hexadecimal characters per block
-# 2 -> 00:11:22:33:44:55
-# 4 -> 0011.2233.4455
-MAC_BLOCK_SIZE=2
-
-# MAC Address Casing
-# Supported values: upper, lower
-MAC_CASE=lower
-
-# Print database synchronization messages
 SHOW_SYNC_MESSAGES=true
 
-# strict|relaxed|lenient
+# Output formatting
+FIELD_SEPARATOR=";"
+EXPAND_CSV_OUTPUT=false
+
+# MAC address formatting
+MAC_SEPARATOR=:
+MAC_BLOCK_SIZE=2
+MAC_CASE=lower
+
+# Input normalization
 TYPO_TOLERANCE=lenient
+
+# Diagnostics
+DEBUG_ETHERLYZER=false
 ```

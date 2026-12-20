@@ -8,5 +8,4 @@ inspection_mac
 translation
 formatting
 extraction
-validation
 ```

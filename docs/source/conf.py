@@ -1,6 +1,6 @@
-import os
 import sys
 from importlib.metadata import version
+from pathlib import Path
 
 # Configuration file for the Sphinx documentation builder.
 #
@@ -48,16 +48,13 @@ sphinxarg_commands_index_in_toctree = False
 
 def page_template(app, pagename, templatename, context, doctree):
     if pagename.startswith("cli/"):
-        context["body"] = (
-            '<div class="cli-argparse">'
-            + context.get("body", "")
-            + "</div>"
-        )
+        context["body"] = '<div class="cli-argparse">' + context.get("body", "") + "</div>"
 
     if pagename == "commands-index":
         return "command-index.html"
 
     return templatename
+
 
 def setup(app):
     app.connect("html-page-context", page_template)
@@ -128,10 +125,7 @@ sitemap_indent = 2
 
 todo_include_todos = False
 nitpicky = True
-html_css_files = [
-    "custom.css",
-    "commands.css"
-]
+html_css_files = ["custom.css", "commands.css"]
 html_permalinks_icon = "#"
 
 myst_enable_extensions = [
@@ -234,11 +228,10 @@ myst_heading_anchors = 5
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 html_theme = "furo"
-templates_path = ["_templates"]
 html_static_path = ["_static"]
 exclude_patterns = []
 
-sys.path.insert(0, os.path.abspath("../../src"))  # ruff: PTH100
+sys.path.insert(0, Path("../../src").resolve().__str__())
 html_show_sphinx = True
 html_search_language = "en"
 toc_object_entries = True

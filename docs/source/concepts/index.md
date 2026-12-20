@@ -7,5 +7,6 @@ This section explains the Ethernet and IEEE concepts represented by EtherLyzer.
 
 mac-addresses
 ieee-registries
+normalization
 validation
 ```
