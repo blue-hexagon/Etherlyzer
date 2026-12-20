@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from etherlyzer.presentation.reporting.renderers.raw import RawRenderer
 
@@ -23,7 +23,7 @@ def get_render_choices() -> list[str]:
 
 
 def get_renderer(
-    kind: Literal["text", "json", "csv", "raw"] = "text", **kwargs: dict[str, str]
+    kind: Literal["text", "json", "csv", "raw"] = "text", **kwargs: Any
 ) -> ReportRenderer:
     """Create a renderer for the specified report output format.
 
