@@ -1,15 +1,14 @@
-
-name: Etherlyzer Package Build
+name: Package build and smoketest
 
 on:
   push:
     branches:
-      - dev
-
+      - 'feat/**'
+      - 'fix/**'
+      - 'refactor/**'
   pull_request:
     branches:
       - master
-
   workflow_dispatch:
 
 permissions:
@@ -62,9 +61,13 @@ jobs:
           .sdist-test/bin/python -m pip install dist/*.tar.gz
           .sdist-test/bin/etherlyzer --help
 
+      # Preserve validated wheel and source distributions for manual testing
+      # of development builds and contributed pull requests without requiring
+      # contributors or maintainers to build the package locally.
       - name: Upload distributions
         uses: actions/upload-artifact@v4
         with:
           name: etherlyzer-distributions
           path: dist/
           if-no-files-found: error
+          retention-days: 7
