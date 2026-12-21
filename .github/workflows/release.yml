@@ -1,4 +1,4 @@
-name: Etherlyzer Release
+name: Etherlyzer release
 
 on:
   release:
