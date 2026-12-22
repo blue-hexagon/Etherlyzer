@@ -23,6 +23,12 @@ repos:
           - src
         pass_filenames: false
         types: [ python ]
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: GitHub Actions Workflow Linter
+        pass_filenames: false
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
