@@ -1,26 +1,84 @@
-name: Etherlyzer release
+name: Etherlyzer automated release flow
 
 on:
-  release:
-    types:
-      - published
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
 
 jobs:
+  prepare:
+    name: Detect version change
+    runs-on: ubuntu-latest
+
+    outputs:
+      changed: ${{ steps.version.outputs.changed }}
+      tag: ${{ steps.version.outputs.tag }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compare package versions
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+
+          PREVIOUS=$(git show "${BEFORE}:pyproject.toml" | python -c "import sys, tomllib; print(tomllib.loads(sys.stdin.read())['project']['version'])")
+
+          echo "Previous version: $PREVIOUS"
+          echo "Current version: $VERSION"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+          if [ "$VERSION" = "$PREVIOUS" ]; then
+            echo "Version unchanged. No release required."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Not a stable release version."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git show-ref --verify --quiet "refs/tags/v${VERSION}"; then
+            echo "Release tag already exists."
+            exit 1
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build release distributions
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    runs-on: ubuntu-latest
 
     permissions:
       contents: read
       id-token: write
       attestations: write
       artifact-metadata: write
-    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
-    runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout release tag
+      - name: Checkout release commit
         uses: actions/checkout@v6
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -29,11 +87,12 @@ jobs:
           python-version: "3.12"
 
       - name: Check release version
-        id: package
         shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
-          test "$GITHUB_REF_NAME" = "v$VERSION"
+          test "$RELEASE_TAG" = "v$VERSION"
 
       - name: Install build tools
         run: python -m pip install --upgrade build twine
@@ -77,3 +136,36 @@ jobs:
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    name: Create GitHub release
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Create tag and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "EtherLyzer $RELEASE_TAG" \
+            --generate-notes
+
+  docs:
+    name: Deploy release documentation
+    needs: [prepare, release]
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    uses: ./.github/workflows/doc.yml
+    with:
+      release_tag: ${{ needs.prepare.outputs.tag }}
