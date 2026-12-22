@@ -173,6 +173,10 @@ quote-style = "double"
 indent-style = "space"
 line-ending = "auto"
 
+[tool.vulture]
+paths = ["src", "tests"]
+min_confidence = 100
+sort_by_size = true
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
