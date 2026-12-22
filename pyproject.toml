@@ -1,7 +1,7 @@
 [project]
 name = "etherlyzer"
 version = "0.17.0"
-description = "Fast offline lookup and classification of Ethernet-related identifiers."
+description = "A Python library and CLI for Ethernet identifier processing and Layer 2 analysis."
 readme = "README.md"
 requires-python = ">=3.12,<4"
 license = "MIT"
@@ -12,39 +12,44 @@ authors = [
 
 keywords = [
     "ethernet",
+    "layer2",
     "mac-address",
     "oui",
     "ieee",
     "ethertype",
     "networking",
+    "network-engineering",
     "cybersecurity",
     "asset-discovery",
+    "network-forensics",
     "network-automation",
+    "packet-analysis",
 ]
 
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Information Technology",
     "Intended Audience :: System Administrators",
-    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Developers",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Topic :: System :: Networking",
     "Topic :: Security",
+    "Topic :: Utilities",
     "Typing :: Typed",
 ]
 
 dependencies = [
     "requests>=2.34.2,<3.0.0",
     "python-dotenv>=1.2.4,<2.0.0",
-    "platformdirs>=4.12.2,<5.0.0",
+    "platformdirs>=4.16.0,<5.0.0",
     "pandas>=3.0.6,<4.0.0",
-    "tqdm>=4.70.1,<5.0.0",
+    "tqdm>=4.70.2,<5.0.0",
     "scapy (>=2.8.0,<3.0.0)",
     "wcwidth (>=0.9.4,<0.10.0)",
 ]
@@ -53,6 +58,7 @@ dependencies = [
 Homepage = "https://github.com/blue-hexagon/EtherLyzer"
 Repository = "https://github.com/blue-hexagon/EtherLyzer"
 Issues = "https://github.com/blue-hexagon/EtherLyzer/issues"
+Documentation = "https://etherlyzer.docs.manjana.dev/"
 
 [project.scripts]
 etherlyzer = "etherlyzer.application.cli.parser:main"
@@ -66,8 +72,11 @@ include = [
     { path = "src/etherlyzer/etherlyzer.env", format = ["sdist", "wheel"] }
 ]
 
+[tool.poetry.group.docs]
+optional = true
 
 [dependency-groups]
+# Development dependencies
 dev = [
     "pytest>=9",
     "pytest-cov>=7",
@@ -79,6 +88,8 @@ dev = [
     "vulture>=2.14",
     "types-toml>=0.10.8.20260518,<0.11.0.0"
 ]
+
+# Documentation dependencies
 docs = [
     "sphinx (>=9.1.0,<10.0.0)",
     "furo (>=2025.12.19,<2026.0.0)",
@@ -95,7 +106,7 @@ docs = [
 
 
 [tool.pytest.ini_options]
-minversion = "8.0"
+minversion = "9.0"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
@@ -139,7 +150,7 @@ pretty = true
 
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py312"
 line-length = 100
 src = ["src", "tests"]
 
