@@ -7,3 +7,11 @@
 *.md text eol=lf
 *.csv text eol=lf
 *.env text eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.pcap binary
+*.pcapng binary

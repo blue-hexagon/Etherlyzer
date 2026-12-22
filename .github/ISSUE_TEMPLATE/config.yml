@@ -1,0 +1,10 @@
+blank_issues_enabled: true
+
+contact_links:
+  - name: Documentation
+    url: https://etherlyzer.docs.manjana.dev/
+    about: Consult the documentation for usage, configuration and API examples.
+
+  - name: Security vulnerabilities
+    url: https://github.com/blue-hexagon/Etherlyzer/security/advisories/new
+    about: Report potential security vulnerabilities privately.
