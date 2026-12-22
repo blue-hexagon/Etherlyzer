@@ -105,12 +105,17 @@ class PublicAddressSpace:
 
 
 class SpecialAddressSpace:
-    ZERO_NET: IPRange = IPRange("0.0.0.0", "0.255.255.255")  # Non-routable
-    CG_NAT: IPRange = IPRange("100.64.0.0", " 100.127.255.255")  # RFC 6598
+    # Non-routable
+    ZERO_NET: IPRange = IPRange("0.0.0.0", "0.255.255.255")  # nosec B104
+    # RFC 6598
+    CG_NAT: IPRange = IPRange("100.64.0.0", "100.127.255.255")
+    # RFC 3927
     APIPA: IPRange = IPRange("169.254.0.0", "169.254.255.255")
     LOOPBACK: IPRange = IPRange("127.0.0.0", "127.255.255.255")
-    MULTICAST: IPRange = IPRange("224.0.0.0", "239.255.255.255")  # Class D
-    RESERVED: IPRange = IPRange("240.0.0.0", "255.255.255.255")  # Class E
+    # Class D
+    MULTICAST: IPRange = IPRange("224.0.0.0", "239.255.255.255")
+    # Class E
+    RESERVED: IPRange = IPRange("240.0.0.0", "255.255.255.255")
 
     SPECIAL_IP_RANGES: ClassVar[list[IPRange]] = [
         ZERO_NET,
