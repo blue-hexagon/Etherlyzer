@@ -1,6 +1,6 @@
 [project]
 name = "etherlyzer"
-version = "0.17.1"
+version = "0.17.2"
 description = "A Python library and CLI for Ethernet identifier processing and Layer 2 analysis."
 readme = "README.md"
 requires-python = ">=3.12,<4"
