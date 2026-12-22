@@ -11,10 +11,12 @@
 <p>
   <a href="https://pypi.org/project/etherlyzer/"><img src="https://img.shields.io/pypi/pyversions/etherlyzer" alt="Supported Python versions"></a>
   <a href="https://pypi.org/project/etherlyzer/"><img src="https://img.shields.io/pypi/v/etherlyzer?label=PyPI" alt="PyPI version"></a>
-  <a href="https://github.com/blue-hexagon/Etherlyzer/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/blue-hexagon/Etherlyzer/tests.yml?branch=master&label=tests" alt="Tests"></a>
+  <a href="https://github.com/blue-hexagon/Etherlyzer/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/blue-hexagon/EtherLyzer/tests.yml?label=tests" alt="tests"></a>
+ <a href=""><img src="https://img.shields.io/pypi/dm/etherlyzer"/></a>
   <a href="https://etherlyzer.docs.manjana.dev/"><img src="https://img.shields.io/badge/docs-online-6f42c1" alt="Documentation"></a>
   <a href="https://github.com/blue-hexagon/Etherlyzer/blob/master/LICENSE"><img src="https://img.shields.io/github/license/blue-hexagon/Etherlyzer" alt="License"></a>
 </p>
+
 
 <p>
   <a href="https://etherlyzer.docs.manjana.dev/"><strong>Documentation</strong></a> ·
