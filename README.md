@@ -425,16 +425,75 @@ access.
 
 Full documentation: **[etherlyzer.docs.manjana.dev](https://etherlyzer.docs.manjana.dev/)**
 
-The documentation covers CLI commands, public Python interfaces, IEEE registries, MAC addressing, validation,
-configuration, and synchronization.
+The documentation covers CLI commands, public Python interfaces, IEEE registries,
+MAC addressing, normalization, configuration, and synchronization.
 
-To work on EtherLyzer locally:
+### Local development
 
 ```console
 git clone https://github.com/blue-hexagon/Etherlyzer.git
 cd Etherlyzer
-poetry install
+poetry install --with dev
 ```
+
+Run the test suite:
+
+```console
+poetry run pytest
+```
+
+### Development workflow
+
+Development takes place on ephemeral branches, while the `master` branch is
+protected and receives changes exclusively through pull requests.
+
+To create a new development branch:
+
+```console
+git switch master
+git pull --ff-only
+git switch -c feat/something-new
+```
+
+Before committing changes, run the pre-commit hooks and test suite:
+
+```console
+poetry run pre-commit run --all-files
+poetry run pytest
+```
+
+After committing, push the branch:
+
+```console
+git push -u origin HEAD
+```
+
+Create a pull request targeting `master`.
+
+Pull requests require passing CI checks and an up-to-date branch.
+Changes are integrated exclusively through rebase merging to maintain
+a linear commit history.
+
+To bring an existing development branch up to date, use GitHub's
+**Update with rebase** option or run:
+
+```console
+git switch feat/something-new
+git fetch origin
+git rebase origin/master
+git push --force-with-lease
+```
+
+Development branches are discarded after successful integration.
+Releases are created from tagged commits on `master`.
+
+### Contributing
+
+External contributors should fork the repository, create a development branch,
+and submit their changes through a pull request targeting `master`.
+
+When synchronizing a branch in a fork, rebase against the upstream
+repository's `master` branch rather than the fork's local copy.
 
 ## License
 
