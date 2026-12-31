@@ -92,13 +92,6 @@ def run(args: argparse.Namespace) -> int:
 
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    formats_help = "\n".join(
-        f"- {name}"
-        for name in [
-            RecognizedMacFormat.to_kebab_case(key) for key in RecognizedMacFormat.get_options()
-        ]
-    )
-
     parser = subparsers.add_parser(
         "format",
         help="Correct and normalize MAC address formatting.",
@@ -107,11 +100,9 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "Optional typo correction can repair supported character substitutions. "
             "This command formats input without performing MAC address validation."
         ),
-        epilog=dedent(rf"""
-        **Available formats:**
-        {formats_help}
-
-        **Examples:**
+        epilog=dedent(r"""
+        ---
+        ### Examples
         ```text
           etherlyzer format 001122334455
           etherlyzer format 001122334455 --fmt dotted-triplets-upper
@@ -164,7 +155,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     )
     format_group.add_argument(
         "--fmt",
-        help="Use a preconfigured format-configuration",
+        help="Apply a predefined MAC address format.",
         metavar="FORMAT",
         choices=[
             RecognizedMacFormat.to_kebab_case(key) for key in RecognizedMacFormat.get_options()

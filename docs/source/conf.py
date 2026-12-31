@@ -2,6 +2,8 @@ import sys
 from importlib.metadata import version as package_version
 from pathlib import Path
 
+from docutils import nodes
+
 # =============================================================================
 # Project information
 # =============================================================================
@@ -365,6 +367,35 @@ def page_template(app, pagename, templatename, context, doctree):
     return templatename
 
 
+def format_argparse_choices(app, doctree, docname):
+    if not docname.startswith("reference/cli/"):
+        return
+
+    prefix = "Possible choices: "
+
+    for paragraph in doctree.findall(nodes.paragraph):
+        text = paragraph.astext()
+
+        if not text.startswith(prefix):
+            continue
+
+        choices = text.removeprefix(prefix).split(", ")
+
+        paragraph.children.clear()
+        paragraph["classes"].append("cli-choices")
+
+        paragraph += nodes.strong("", "Choices: ")
+
+        for choice in choices:
+            paragraph += nodes.literal(
+                "",
+                choice,
+                classes=["cli-choice"],
+            )
+            paragraph += nodes.Text(" ")
+
+
 def setup(app):
     app.connect("html-page-context", page_template)
+    app.connect("doctree-resolved", format_argparse_choices)
     app.add_css_file("css/commands.css")

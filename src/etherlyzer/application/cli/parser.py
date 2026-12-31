@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from textwrap import dedent
 
 from etherlyzer import __version__
 from etherlyzer.application.cli.commands import (
@@ -23,16 +24,18 @@ def build_parser() -> argparse.ArgumentParser:
             "EtherLyzer - Ethernet identifier lookup, validation, formatting, "
             "and IEEE registry analysis toolkit."
         ),
-        epilog=r"""
-Examples:
-  etherlyzer identify 00:11:22:33:44:55
-  etherlyzer inspect 00:11:22:33:44:55
-  etherlyzer format 001122334455
-  etherlyzer registries
-  etherlyzer sync
-
-Run `etherlyzer <command> --help` for command-specific options and examples.
-""",
+        epilog=dedent(r"""
+        ---
+        ### Examples
+        ```text
+          etherlyzer identify 00:11:22:33:44:55
+          etherlyzer inspect 00:11:22:33:44:55
+          etherlyzer format 001122334455
+          etherlyzer registries
+          etherlyzer sync
+        ```
+        Run `etherlyzer <command> --help` for command-specific options and examples.
+        """),
         formatter_class=CLIHelpFormatter,
     )
 
