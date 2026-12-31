@@ -80,18 +80,17 @@ def register(
             "and arbitrary text files."
         ),
         epilog=dedent(r"""
-            ---
-            ### Examples
-
-            ```text
-              etherlyzer extract -f capture.txt
-              etherlyzer extract -f capture.bin
-              etherlyzer extract -b
-              etherlyzer extract -f capture.txt -l
-              etherlyzer extract -f capture.txt -u
-              etherlyzer extract -f capture.txt -p . -s 4
-              etherlyzer extract -f capture.txt -c upper
-              ```
+        ---
+        ### Examples
+        ```text
+          etherlyzer extract -f capture.txt
+          etherlyzer extract -f capture.bin
+          etherlyzer extract -b
+          etherlyzer extract -f capture.txt -l
+          etherlyzer extract -f capture.txt -u
+          etherlyzer extract -f capture.txt -p . -s 4
+          etherlyzer extract -f capture.txt -c upper
+          ```
 """),
         formatter_class=CLIHelpFormatter,
     )

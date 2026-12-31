@@ -19,6 +19,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         epilog=dedent(r"""
         ---
         ### Examples
+        ```text
           etherlyzer inspect mac 00:11:22:33:44:55
           etherlyzer inspect mac 000001 --show-vendor-blocks
           etherlyzer inspect mac 00:11:22:33:44:55
@@ -26,6 +27,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
           etherlyzer inspect ip_ucast 10.100.64.13
           etherlyzer inspect ip_ucast 192.32.67.0/21
           etherlyzer inspect ip_mcast 224.0.0.1
+          ```
 """).strip(),
         formatter_class=CLIHelpFormatter,
     )

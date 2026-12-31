@@ -59,7 +59,8 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "database when updates are available."
         ),
         epilog=dedent(r"""
-        **Examples:**
+        ---
+        ### Examples
         ```text
         etherlyzer sync                  Check and synchronize expired registries
         etherlyzer sync --status         Show expiration status for all registries
