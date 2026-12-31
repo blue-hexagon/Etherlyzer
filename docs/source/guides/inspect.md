@@ -242,5 +242,5 @@ independently of a complete MAC address.
 
 ## Reference
 
-See the [Inspect command reference](../cli/inspect.md)
+See the [Inspect command reference](../reference/cli/inspect.md)
 for the complete argument specification.

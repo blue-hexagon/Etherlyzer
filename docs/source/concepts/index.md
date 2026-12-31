@@ -1,12 +1,8 @@
-# Concepts
-
-This section explains the Ethernet and IEEE concepts represented by EtherLyzer.
+# Technical Concepts
 
 ```{toctree}
-:maxdepth: 0
+:maxdepth: 2
 
 mac-addresses
 ieee-registries
-normalization
-validation
 ```

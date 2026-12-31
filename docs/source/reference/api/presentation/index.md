@@ -1,7 +1,7 @@
 # Presentation
 
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 0
 
 presentation
 example

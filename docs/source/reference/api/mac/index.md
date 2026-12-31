@@ -1,7 +1,7 @@
 # MAC
 
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 0
 
 example
 inspection_mac

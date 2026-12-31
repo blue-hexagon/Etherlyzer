@@ -94,7 +94,7 @@ and hexadecimal casing.
 - **Halves:** Two blocks of six hexadecimal digits.
 - **Normalized:** Contiguous hexadecimal digits without separators.
 
-See the [Format command reference](../cli/format.md)
+See the [Format command reference](../reference/cli/format.md)
 for the complete list of available presets.
 
 :::{note}
@@ -172,5 +172,5 @@ etherlyzer format -f inventory.txt -o raw
 
 ## Reference
 
-See the [Format command reference](../cli/format.md)
+See the [Format command reference](../reference/cli/format.md)
 for the complete argument specification.

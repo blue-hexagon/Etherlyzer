@@ -171,5 +171,5 @@ etherlyzer inspect mac 00:20:AF:1B:07:FA -a
 
 ## Reference
 
-See the [Identify command reference](../cli/identify.md)
+See the [Identify command reference](../reference/cli/identify.md)
 for the complete argument specification.

@@ -3,7 +3,10 @@
 This section covers installation and the basic EtherLyzer workflows.
 
 ```{toctree}
-:maxdepth: 0
+:maxdepth: 2
 
-installation
+Introduction <introduction.md>
+Installation <installation.md>
+Setup <registry_setup.md>
+Using EtherLyzer <basic_usage.md>
 ```

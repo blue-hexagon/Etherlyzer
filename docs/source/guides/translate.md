@@ -225,5 +225,5 @@ captures, device diagnostics, or other network evidence.
 
 ## Reference
 
-See the [Translate command reference](../cli/translate.md)
+See the [Translate command reference](../reference/cli/translate.md)
 for the complete argument specification.
