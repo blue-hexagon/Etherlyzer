@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import argparse
+from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.inspect.router import dispatch
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.infrastructure.registry.family import RegistryFamily
 
 
@@ -15,16 +16,17 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "Inspect a single IEEE assignment and display detailed registry metadata, "
             "organization information, address range, and related vendor allocations."
         ),
-        epilog=r"""
-Examples:
-  etherlyzer inspect mac 00:11:22:33:44:55
-  etherlyzer inspect mac 000001 --show-vendor-blocks
-  etherlyzer inspect mac 00:11:22:33:44:55
-  etherlyzer inspect protocol 0800
-  etherlyzer inspect ip_ucast 10.100.64.13
-  etherlyzer inspect ip_ucast 192.32.67.0/21
-  etherlyzer inspect ip_mcast 224.0.0.1
-""",
+        epilog=dedent(r"""
+        ---
+        ### Examples
+          etherlyzer inspect mac 00:11:22:33:44:55
+          etherlyzer inspect mac 000001 --show-vendor-blocks
+          etherlyzer inspect mac 00:11:22:33:44:55
+          etherlyzer inspect protocol 0800
+          etherlyzer inspect ip_ucast 10.100.64.13
+          etherlyzer inspect ip_ucast 192.32.67.0/21
+          etherlyzer inspect ip_mcast 224.0.0.1
+""").strip(),
         formatter_class=CLIHelpFormatter,
     )
 
@@ -34,11 +36,13 @@ Examples:
     )
 
     for family in RegistryFamily:
-        if family == RegistryFamily.IDENTIFIER_REGISTRY:
-            continue
+        description = f"Inspect {family.value} assignments."
+
         branch = type_parsers.add_parser(
             family.value,
-            help=f"Inspect {family.value} assignments.",
+            help=description,
+            description=description,
+            formatter_class=CLIHelpFormatter,
         )
 
         branch.add_argument(
@@ -83,5 +87,6 @@ Examples:
                 action="store_true",
                 help="Display all available MAC inspection details.",
             )
-
+        if family == RegistryFamily.IDENTIFIER_REGISTRY:
+            pass
     parser.set_defaults(func=dispatch)

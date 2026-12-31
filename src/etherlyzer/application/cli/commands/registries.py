@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import argparse
+from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.application.services.registry import get_registry_entries
 from etherlyzer.presentation.reporting.model import Report
 from etherlyzer.presentation.reporting.renders import get_renderer
@@ -23,10 +24,13 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "including category, source, prefix size, retrieval time, and "
             "update interval."
         ),
-        epilog="""
-Example:
-  etherlyzer registries
-""",
+        epilog=dedent(r"""
+        **Example:**
+
+        ```text
+        etherlyzer registries
+        ```
+        """),
         formatter_class=CLIHelpFormatter,
     )
 

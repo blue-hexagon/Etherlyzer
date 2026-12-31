@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import argparse
 import time
+from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.infrastructure.registry.provider import RegistryProvider
 
 
@@ -57,14 +58,16 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "Check upstream IEEE registry sources and refresh the local "
             "database when updates are available."
         ),
-        epilog="""
-Examples:
-  etherlyzer sync                  Check and synchronize expired registries
-  etherlyzer sync --status         Show expiration status for all registries
-  etherlyzer sync -s MA-L          Show expiration status for MA-L
-  etherlyzer sync --force          Force synchronization of all registries
-  etherlyzer sync -f MA-L MA-M     Force synchronization of selected registries
-        """,
+        epilog=dedent(r"""
+        **Examples:**
+        ```text
+        etherlyzer sync                  Check and synchronize expired registries
+        etherlyzer sync --status         Show expiration status for all registries
+        etherlyzer sync -s MA-L          Show expiration status for MA-L
+        etherlyzer sync --force          Force synchronization of all registries
+        etherlyzer sync -f MA-L MA-M     Force synchronization of selected registries
+        ```
+        """),
         formatter_class=CLIHelpFormatter,
     )
     actions = parser.add_mutually_exclusive_group()

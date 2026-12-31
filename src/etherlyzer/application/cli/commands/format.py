@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.formatting import RecognizedMacFormat
 from etherlyzer.core.interpretation.mac.normalization import filter_hex
@@ -92,7 +93,7 @@ def run(args: argparse.Namespace) -> int:
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     formats_help = "\n".join(
-        f"          - {name}"
+        f"- {name}"
         for name in [
             RecognizedMacFormat.to_kebab_case(key) for key in RecognizedMacFormat.get_options()
         ]
@@ -106,17 +107,20 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "Optional typo correction can repair supported character substitutions. "
             "This command formats input without performing MAC address validation."
         ),
-        epilog=f"""\
-        Available formats:\n{formats_help}
+        epilog=dedent(rf"""
+        **Available formats:**
+        {formats_help}
 
-        Examples:
+        **Examples:**
+        ```text
           etherlyzer format 001122334455
           etherlyzer format 001122334455 --fmt dotted-triplets-upper
           etherlyzer format 001122334455 -p . -s 4
           etherlyzer format O0:1i:22:33:44:s5 --fix-typos
           etherlyzer format -b --fmt hyphenated-triplets-lower
           etherlyzer format -b --fmt normalized-lower
-        """,
+          ```
+        """),
         formatter_class=CLIHelpFormatter,
     )
 
