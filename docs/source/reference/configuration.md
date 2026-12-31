@@ -12,7 +12,7 @@ Unless explicitly configured through the Python API, settings
 are resolved in the following order:
 
 1. Process environment variables.
-2. Values from the selected `etherlyzer.env` file.
+2. Values from the selected `../../../etherlyzer.env` file.
 3. Built-in `EtherlyzerKnobs` defaults.
 
 Higher-priority values take precedence over lower-priority values.
@@ -108,7 +108,7 @@ replace the active instance.
 
 ## Configuration File Discovery
 
-EtherLyzer searches for `etherlyzer.env` starting from the
+EtherLyzer searches for `../../../etherlyzer.env` starting from the
 current working directory and continuing upward through its
 parent directories.
 
@@ -145,7 +145,7 @@ are not merged.
 Process environment variables take precedence over values
 defined in the selected configuration file.
 
-Given the following `etherlyzer.env`:
+Given the following `../../../etherlyzer.env`:
 
 ```text
 MAC_SEPARATOR=:

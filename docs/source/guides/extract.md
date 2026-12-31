@@ -138,5 +138,5 @@ Given `00:20:AF:1B:07:FA`:
 
 ## Reference
 
-See the [Extract command reference](../cli/extract.md)
+See the [Extract command reference](../reference/cli/extract.md)
 for the complete argument specification.

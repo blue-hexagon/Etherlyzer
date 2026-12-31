@@ -17,24 +17,24 @@
 
         <div class="cli-search">
             <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
             >
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="m16 16 5 5"></path>
             </svg>
 
             <input
-                id="command-search"
-                type="search"
-                placeholder="Filter commands..."
-                aria-label="Filter commands"
-                autocomplete="off"
+                    id="command-search"
+                    type="search"
+                    placeholder="Filter commands..."
+                    aria-label="Filter commands"
+                    autocomplete="off"
             >
 
             <span id="command-count"
@@ -47,26 +47,32 @@
     <div class="command-index">
 
         {% for letter, entries in content %}
-            {% for entry in entries %}
+        {% for entry in entries %}
 
-                {% set depth = entry[0].split() | length - 1 %}
+        {% set depth = entry[0].split() | length - 1 %}
 
-                <a
-                    class="command-card"
-                    href="{{ pathto(entry[2]) }}#{{ entry[3] }}"
-                    data-depth="{{ depth }}"
-                    style="--command-depth: {{ [depth - 1, 0] | max }}"
-                >
+        <a
+                class="command-card"
+                href="{{ pathto(entry[2]) }}#{{ entry[3] }}"
+                data-depth="{{ depth }}"
+                style="--command-depth: {{ depth }}"
+        >
 
-                    <div class="command-content">
+            <div class="command-content">
 
-                        <div class="command-heading">
+                <div class="command-heading">
 
-                            <code class="command-name">
-                                {{ entry[0] }}
-                            </code>
+                    {% set parts = entry[0].split() %}
 
-                            <span class="command-type">
+                    <code class="command-name">
+                        {%- if depth > 0 -%}
+                        <span class="command-prefix">{{ parts[:-1] | join(" ") }}</span>
+                        {{- " " -}}
+                        {%- endif -%}
+                        <span class="command-token">{{ parts[-1] }}</span>
+                    </code>
+
+                    <span class="command-type">
                                 {% if depth == 0 %}
                                     CLI
                                 {% elif depth == 1 %}
@@ -76,33 +82,33 @@
                                 {% endif %}
                             </span>
 
-                        </div>
+                </div>
 
-                        {% if entry[6] and entry[6] != "No description." %}
-                            <p class="command-description">
-                                {{ entry[6] }}
-                            </p>
-                        {% endif %}
+                {% if entry[6] and entry[6] != "No description." %}
+                <p class="command-description">
+                    {{ entry[6] }}
+                </p>
+                {% endif %}
 
-                    </div>
+            </div>
 
-                    <svg
-                        class="command-arrow"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        aria-hidden="true"
-                    >
-                        <path d="M5 12h14"></path>
-                        <path d="m12 5 7 7-7 7"></path>
-                    </svg>
+            <svg
+                    class="command-arrow"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+            >
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+            </svg>
 
-                </a>
+        </a>
 
-            {% endfor %}
+        {% endfor %}
         {% endfor %}
 
     </div>

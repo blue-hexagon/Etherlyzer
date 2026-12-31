@@ -1,4 +1,4 @@
-# MAC Addresses
+# MAC Address Anatomy
 
 EtherLyzer works primarily with EUI-48 MAC addresses.
 
@@ -25,7 +25,7 @@ bit:  7  6  5  4  3  2  1  0
       x  x  x  x  x  x U/L I/G
 ```
 
-### I/G — Individual/Group
+## I/G — Individual/Group
 
 The I/G bit identifies whether the address represents an individual interface or a group.
 
@@ -34,7 +34,7 @@ I/G = 0  Individual (Unicast)
 I/G = 1  Group (Multicast/Broadcast)
 ```
 
-### U/L — Universal/Local
+## U/L — Universal/Local
 
 The U/L bit identifies whether the address is universally or locally administered.
 
@@ -92,7 +92,7 @@ These bits are independent. A group address may therefore be universally or loca
     `xF-xx-xx-xx-xx-xx`
 ```
 
-### The Structured Local Address Plan (SLAP)
+## The SLAP Scheme
 
 The **Structured Local Address Plan (SLAP)**, introduced by IEEE 802c, provides an optional framework for organizing locally administered individual MAC addresses.
 
@@ -122,7 +122,7 @@ The four quadrants are:
   - Addresses assigned according to an IEEE 802 standard-defined addressing protocol.
 ```
 
-#### Identifying the SLAP Quadrant
+### Identifying the SLAP Quadrant
 
 For a locally administered individual address, the Y and Z bits determine the SLAP quadrant:
 
@@ -185,7 +185,7 @@ A locally administered address may occupy a particular SLAP quadrant without act
 Structural classification alone does not establish SLAP compliance.
 ```
 
-### IEEE Registrations and Address Assignment
+## IEEE Registrations and Address Assignment
 
 **MA-L**, **MA-M**, **MA-S**, and the legacy **IAB** scheme define IEEE address allocation structures.
 
@@ -226,7 +226,7 @@ An address may be structurally consistent with an IEEE identifier scheme without
 Conversely, a registered allocation identifies ownership of an address block, not necessarily the identity or authenticity of a device using an address within that block.
 ```
 
-### References
+## References
 
 - [RFC 8948 — Structured Local Address Plan (SLAP)](https://www.rfc-editor.org/rfc/rfc8948.html)
 - [RFC 9542 — IANA Considerations and IETF Protocol and Documentation Usage for IEEE 802 Parameters](https://www.rfc-editor.org/rfc/rfc9542.html)

@@ -371,3 +371,22 @@ svg g.node[id^="classId-"] > g.label-group .nodeLabel p {
     color: var(--diagram-accent) !important;
     font-weight: 700 !important;
 }
+
+/* ==========================================================================
+   Task Lists
+   ========================================================================== */
+
+li.task-list-item,
+li:has(> p > input.task-list-item-checkbox) {
+    list-style: none;
+}
+
+input.task-list-item-checkbox {
+    margin-inline-end: 0.65rem;
+
+    width: 0.9rem;
+    height: 0.9rem;
+
+    vertical-align: middle;
+    accent-color: var(--color-brand-content);
+}

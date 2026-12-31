@@ -3,14 +3,15 @@
 Task-oriented guides for using EtherLyzer and the command-line interface.
 
 ```{toctree}
-:maxdepth: 0
+:maxdepth: 2
 
 registries
 synchronization
 configuration
-extract
-format
-translate
-identify
-inspect
 ```
+
+[//]: # (extract
+[//]: # (format
+[//]: # (translate
+[//]: # (identify
+[//]: # (inspect)

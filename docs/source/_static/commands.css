@@ -166,10 +166,56 @@
    Nested Commands
    ========================================================================== */
 
-.cli-reference .command-card[data-depth="0"] {
-    border-inline-start: 3px solid var(--cli-accent);
+/* ==========================================================================
+   Root Command
+   ========================================================================== */
 
-    margin-bottom: 0.5rem;
+.cli-reference a.command-card[data-depth="0"] {
+    padding: 1.5rem;
+
+    margin-bottom: 0.75rem;
+
+    border-color: color-mix(
+        in srgb,
+        var(--cli-accent) 55%,
+        var(--cli-border)
+    );
+
+    border-inline-start: 4px solid var(--cli-accent);
+
+    background: color-mix(
+        in srgb,
+        var(--cli-accent) 7%,
+        var(--cli-surface)
+    );
+}
+
+.cli-reference .command-card[data-depth="0"] .command-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.cli-reference .command-card[data-depth="0"] .command-type {
+    border-color: var(--cli-accent);
+    color: var(--cli-accent);
+
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.cli-reference .command-card[data-depth="0"] .command-arrow {
+    color: var(--cli-accent);
+    opacity: 1;
+}
+
+.cli-reference a.command-card[data-depth="0"]:hover {
+    border-color: var(--cli-accent);
+
+    background: color-mix(
+        in srgb,
+        var(--cli-accent) 12%,
+        var(--cli-surface)
+    );
 }
 
 .cli-reference .command-card[data-depth="2"],
@@ -177,6 +223,15 @@
     background: transparent;
 }
 
+.cli-reference .command-prefix {
+    color: var(--cli-muted);
+    font-weight: 400;
+}
+
+.cli-reference .command-token {
+    color: var(--cli-accent);
+    font-weight: 600;
+}
 
 /* ==========================================================================
    Command Content
