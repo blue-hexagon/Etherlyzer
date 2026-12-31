@@ -4,9 +4,10 @@ import argparse
 import sys
 from enum import StrEnum
 from pathlib import Path
+from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import resolve_input
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.core.interpretation.mac import translation
 from etherlyzer.core.interpretation.mac.normalization import MACFilterNormalizer
 from etherlyzer.core.interpretation.mac.translation import get_arrlen_chwidth
@@ -105,17 +106,19 @@ def register(
             "hexadecimal, decimal, binary, or byte "
             "representations. Supports individual and bulk input."
         ),
-        epilog=r"""
-Examples:
-  etherlyzer translate 40:06:AF:F1:08:08
-  etherlyzer translate 40:06:AF:F1:08:08 -t decimal_octets
-  etherlyzer translate 40:06:AF:F1:08:08 -t binary
-  etherlyzer translate 40:06:AF:F1:08:08 -t bit_reversed
-  etherlyzer translate 40:06:AF:F1:08:08 -t hex_bytes
-  etherlyzer translate -b
-  etherlyzer translate -bl -t decimal
-  etherlyzer translate -bl -t all
-""",
+        epilog=dedent(r"""
+        **Examples:**
+        ```shell
+        etherlyzer translate 40:06:AF:F1:08:08
+        etherlyzer translate 40:06:AF:F1:08:08 -t decimal_octets
+        etherlyzer translate 40:06:AF:F1:08:08 -t binary
+        etherlyzer translate 40:06:AF:F1:08:08 -t bit_reversed
+        etherlyzer translate 40:06:AF:F1:08:08 -t hex_bytes
+        etherlyzer translate -b
+        etherlyzer translate -bl -t decimal
+        etherlyzer translate -bl -t all
+        ```
+"""),
         formatter_class=CLIHelpFormatter,
     )
 

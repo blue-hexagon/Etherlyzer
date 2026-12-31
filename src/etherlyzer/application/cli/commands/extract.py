@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.application.cli.multiline_stdin import read_multiline
 from etherlyzer.core.interpretation.mac import formatting
 from etherlyzer.core.interpretation.mac.extraction import (
@@ -80,7 +80,8 @@ def register(
             "and arbitrary text files."
         ),
         epilog=dedent(r"""
-            **Examples:**
+            ---
+            ### Examples
 
             ```text
               etherlyzer extract -f capture.txt

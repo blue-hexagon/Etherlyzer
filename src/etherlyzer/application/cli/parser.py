@@ -11,8 +11,8 @@ from etherlyzer.application.cli.commands import (
     synchronize,
     translate,
 )
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.inspect import registration
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.config.knobs import etherlyzer_knobs
 
 

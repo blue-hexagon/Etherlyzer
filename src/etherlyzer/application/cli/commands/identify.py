@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from textwrap import dedent
 
-from etherlyzer.application.cli.commands.helper import CLIHelpFormatter
 from etherlyzer.application.cli.commands.stdin_resolver import do_render, resolve_input
+from etherlyzer.application.cli.fmt_helper import CLIHelpFormatter
 from etherlyzer.bootstrap import EtherlyzerContext, initialize_etherlyzer
 from etherlyzer.core.interpretation.mac.classifier import get_mac_structure
 from etherlyzer.core.interpretation.mac.inspection import (
@@ -131,7 +131,7 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     parser = subparsers.add_parser(
         "identify",
         help="Identify IEEE vendors and organizations for MAC addresses.",
-        description=("Identify IEEE vendors and organizations for one or more MAC addresses."),
+        description="Identify IEEE vendors and organizations for one or more MAC addresses.",
         epilog=dedent(r"""
             **Examples:**
 
