@@ -49,3 +49,6 @@ repos:
       - id: mixed-line-ending
         args: [ --fix=lf ]
         exclude: ^(docs/|tests/fixtures/)
+
+      - id: no-commit-to-branch
+        args: [ --branch, master ]
