@@ -1,4 +1,4 @@
-# MAC Address Anatomy
+# MAC Addresses
 
 EtherLyzer works primarily with EUI-48 MAC addresses.
 

@@ -1,4 +1,4 @@
-# Registry Database
+# Registry Cache
 
 EtherLyzer maintains local copies of supported IEEE Registration Authority datasets.
 
