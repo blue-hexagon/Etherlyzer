@@ -63,7 +63,9 @@ jobs:
             sphinx-autodoc-typehints \
             sphinx-sitemap \
             sphinxext-opengraph \
-            sphinx-argparse
+            sphinx-argparse \
+            sphinx-notfound-page \
+            sphinx-last-updated-by-git
 
       - name: Build documentation
         run: python -m sphinx -W --keep-going -b html docs/source docs/build/html
