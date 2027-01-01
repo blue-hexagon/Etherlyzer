@@ -133,7 +133,6 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         help="Identify IEEE vendors and organizations for MAC addresses.",
         description="Identify IEEE vendors and organizations for one or more MAC addresses.",
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
         etherlyzer identify 00:11:22:33:44:55   Look up a single MAC address

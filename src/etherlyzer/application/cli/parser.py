@@ -25,7 +25,6 @@ def build_parser() -> argparse.ArgumentParser:
             "and IEEE registry analysis toolkit."
         ),
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
           etherlyzer identify 00:11:22:33:44:55

@@ -25,7 +25,6 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "update interval."
         ),
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
         etherlyzer registries

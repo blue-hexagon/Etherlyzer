@@ -17,7 +17,6 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "organization information, address range, and related vendor allocations."
         ),
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
           etherlyzer inspect mac 00:11:22:33:44:55

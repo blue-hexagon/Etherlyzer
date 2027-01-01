@@ -107,7 +107,6 @@ def register(
             "representations. Supports individual and bulk input."
         ),
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
         etherlyzer translate 40:06:AF:F1:08:08
