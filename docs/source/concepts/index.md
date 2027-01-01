@@ -3,6 +3,7 @@
 ```{toctree}
 :maxdepth: 2
 
-mac-addresses
 ieee-registries
+mac-addresses
+ethertypes
 ```

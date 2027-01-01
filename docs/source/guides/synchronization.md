@@ -6,8 +6,6 @@ Registry synchronization can be performed manually, triggered automatically when
 
 ## How synchronization works
 
-EtherLyzer uses locally stored IEEE registry data for address identification and inspection.
-
 The synchronization process checks whether datasets require updating and refreshes them from their upstream IEEE sources when necessary.
 
 | Mode     | Behavior                                    | Command                    |
@@ -16,7 +14,7 @@ The synchronization process checks whether datasets require updating and refresh
 | Status   | Display registry expiration information     | `etherlyzer sync --status` |
 | Force    | Synchronize regardless of expiration status | `etherlyzer sync --force`  |
 
-Synchronization can operate on all supported registries or selected datasets.
+Synchronization can operate on **all supported registries** or **selected datasets** specifically.
 
 ## Manual synchronization
 
@@ -24,14 +22,6 @@ Run the following command to check and synchronize the local registry database:
 
 ```text
 etherlyzer sync
-```
-
-Example output:
-
-```text
-Synchronizing IEEE registries...
-
-Synchronization completed in 2.41 seconds.
 ```
 
 By default, synchronization refreshes registries when updates are required rather than unconditionally downloading every dataset.
@@ -80,7 +70,7 @@ Both accept optional registry names. When no names are specified, the operation 
 
 ## Automatic synchronization
 
-EtherLyzer can automatically refresh registry datasets when they exceed their configured maximum age.
+EtherLyzer automatically refreshes registry datasets when they exceed their configured maximum age.
 
 The expiration interval is controlled by:
 
@@ -93,7 +83,7 @@ This setting determines when locally stored registry data becomes eligible for s
 For configuration instructions, see {doc}`configuration`.
 
 :::{important}
-Automatic synchronization depends on the application's synchronization behavior and the availability of upstream IEEE sources.
+Automatic synchronization depends on the application's defined synchronization behavior (DB_UPDATE_INTERVAL_HOURS), the requesting nodes network availability and the availability of upstream IEEE sources.
 
 An expired dataset does not necessarily mean that its contents are invalid; it indicates that the configured refresh interval has been exceeded.
 :::
@@ -138,10 +128,3 @@ usage: etherlyzer sync [-h] [-s [REGISTRY ...] | -f [REGISTRY ...]]
 | Force synchronization of all registries      | `etherlyzer sync -f`           |
 | Force synchronization of MA-L                | `etherlyzer sync -f MA-L`      |
 | Force synchronization of selected registries | `etherlyzer sync -f MA-L MA-M` |
-
-## Related documentation
-
-- {doc}`configuration` — Configure synchronization intervals and application behavior.
-- {doc}`registries` — Understand locally stored IEEE registry datasets.
-- {doc}`../guides/identify` — Identify registered organizations using local registry data.
-- {doc}`../guides/inspect` — Inspect IEEE assignments and related allocation information.

@@ -7,6 +7,6 @@ This section covers installation and the basic EtherLyzer workflows.
 
 Introduction <introduction.md>
 Installation <installation.md>
-Setup <registry_setup.md>
+Registry Initialization <registry_setup.md>
 Using EtherLyzer <basic_usage.md>
 ```
