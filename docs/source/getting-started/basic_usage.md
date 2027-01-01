@@ -18,7 +18,7 @@ Use the `-h` flag on individual commands to view their usage, arguments,
 options, and examples directly in the terminal.
 
 For detailed command documentation, consult the
-[Command Reference](/commands-index.html).
+[Command Reference](../commands-index.html){.external}
 
 ## Python API
 

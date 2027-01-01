@@ -7,6 +7,5 @@ This section covers library and CLI documentation.
 
 cli/index
 api/index
-Configuration <configuration.md>
 specification/index
 ```
