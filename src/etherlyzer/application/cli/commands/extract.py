@@ -80,7 +80,6 @@ def register(
             "and arbitrary text files."
         ),
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
           etherlyzer extract -f capture.txt

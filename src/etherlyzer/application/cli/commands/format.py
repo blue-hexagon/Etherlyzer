@@ -101,7 +101,6 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             "This command formats input without performing MAC address validation."
         ),
         epilog=dedent(r"""
-        ---
         ### Examples
         ```text
           etherlyzer format 001122334455
