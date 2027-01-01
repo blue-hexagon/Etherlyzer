@@ -122,8 +122,8 @@ Use the repository's issue templates when reporting bugs or requesting functiona
 When including network-related data, use synthetic or sanitized examples. Do not disclose confidential network
 information, credentials or production packet captures.
 
-For security vulnerabilities, refer to [SECURITY.md](SECURITY.md).
+For security vulnerabilities, refer to [SECURITY.md](https://github.com/blue-hexagon/Etherlyzer?tab=security-ov-file#security-policy).
 
 ## License
 
-Contributions are made under the project's [MIT License](LICENSE).
+Contributions are made under the project's [MIT License](https://github.com/blue-hexagon/Etherlyzer?tab=MIT-1-ov-file#).
