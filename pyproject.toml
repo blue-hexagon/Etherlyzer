@@ -103,7 +103,8 @@ docs = [
     "sphinxext-opengraph (>=0.13.0,<0.14.0)",
     "sphinx-argparse (>=0.6.1,<0.7.0)",
     "sphinx-last-updated-by-git (>=0.3.8,<0.4.0)",
-    "sphinx-notfound-page (>=1.1.0,<2.0.0)"
+    "sphinx-notfound-page (>=1.1.0,<2.0.0)",
+    "matplotlib (>=3.11.2,<4.0.0)"
 ]
 
 
